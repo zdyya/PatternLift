@@ -1,0 +1,74 @@
+[
+  {
+    "image": "pod_3.png",
+    "vendor": "google",
+    "model": "nano-banana-2",
+    "model_id": "google/nano-banana-2/edit",
+    "status": "completed",
+    "response_time_ms": 18792,
+    "wall_time_s": 19.6,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/output/f67fd0d2-9af2-416b-9368-e239ce7bc7a8.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_3__google_nano-banana-2.png",
+    "price_usd": 0.063
+  },
+  {
+    "image": "pod_3.png",
+    "vendor": "google",
+    "model": "nano-banana-pro",
+    "model_id": "google/nano-banana-pro/edit",
+    "status": "completed",
+    "response_time_ms": 51307,
+    "wall_time_s": 54.8,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/output/0a627be7-738a-47dc-b2e6-f9ad14ff78a6.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_3__google_nano-banana-pro.png",
+    "price_usd": 0.126
+  },
+  {
+    "image": "pod_3.png",
+    "vendor": "google",
+    "model": "nano-banana-pro-ultra",
+    "model_id": "google/nano-banana-pro/edit-ultra",
+    "status": "completed",
+    "response_time_ms": 92924,
+    "wall_time_s": 96.1,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/output/e5915be4-d66d-4f28-b46e-c1a38b39c6ec-u1_f0a8d7fa-9f95-4c50-ab0c-960c92bb43cd.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_3__google_nano-banana-pro-ultra.png",
+    "price_usd": 0.15
+  },
+  {
+    "image": "pod_3.png",
+    "vendor": "openai",
+    "model": "gpt-image-2",
+    "model_id": "openai/gpt-image-2/edit",
+    "status": "completed",
+    "response_time_ms": 66851,
+    "wall_time_s": 67.6,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/output/0eb2fb98-ead8-4744-a1d0-cdb26a663269.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_3__openai_gpt-image-2.png",
+    "price_usd": 0.057
+  },
+  {
+    "image": "pod_3.png",
+    "vendor": "bytedance",
+    "model": "seedream-v5.0-lite",
+    "model_id": "bytedance/seedream-v5.0-lite/edit",
+    "status": "completed",
+    "response_time_ms": 35655,
+    "wall_time_s": 39.4,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/output/00a35b8a-8ff9-475f-917d-a0dc591a07f5.jpeg",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_3__bytedance_seedream-v5.0-lite.png",
+    "price_usd": 0.035
+  },
+  {
+    "image": "pod_3.png",
+    "vendor": "alibaba",
+    "model": "qwen-image-2.0-pro",
+    "model_id": "wavespeed-ai/qwen-image-2.0-pro/edit",
+    "status": "completed",
+    "response_time_ms": 36630,
+    "wall_time_s": 38.8,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/predictions/34e70d694a284aa082850621d4ef5590/1.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_3__alibaba_qwen-image-2.0-pro.png",
+    "price_usd": 0.07
+  }
+]

@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternLift · 印花提取工作台</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<canvas id="particles"></canvas>
+<div id="cursorGlow"></div>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="brand" href="#dash">
+      <div class="brand-mark">
+        <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M1 4L7 1L13 4V10L7 13L1 10V4Z" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.6" stroke-width="1.2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">PatternLift</div>
+        <div class="brand-sub">印花提取工作台 · <span id="appVer"></span></div>
+      </div>
+    </a>
+
+    <div class="nav-group-label">Workspace</div>
+    <nav class="nav">
+      <a class="nav-item" href="#dash" data-nav="dash">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="7" rx="1.2" stroke-width="1.3"/><rect x="9" y="2" width="5" height="4" rx="1.2" stroke-width="1.3"/><rect x="9" y="8" width="5" height="6" rx="1.2" stroke-width="1.3"/><rect x="2" y="11" width="5" height="3" rx="1.2" stroke-width="1.3"/></svg>
+        <span>工作台</span>
+      </a>
+      <a class="nav-item" href="#new" data-nav="new">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 11V3M8 3L4.5 6.5M8 3l3.5 3.5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>新建提取</span>
+      </a>
+      <a class="nav-item" href="#tasks" data-nav="tasks">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke-width="1.3"/><path d="M5 6.2h6M5 8.7h6M5 11.2h3.5" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span>任务中心</span>
+        <span class="nav-count" id="navTaskCount"></span>
+      </a>
+      <a class="nav-item" href="#delivery" data-nav="delivery">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 5.5L8 2.5l5.5 3v5L8 13.5l-5.5-3v-5Z" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.5 5.5L8 8.5l5.5-3M8 8.5v5" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        <span>交付库</span>
+        <span class="nav-count" id="navDeliveryCount"></span>
+      </a>
+    </nav>
+
+    <div class="nav-group-label">Tools</div>
+    <nav class="nav">
+      <a class="nav-item" href="#usage" data-nav="usage">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 13.5v-5M8 13.5V2.5M13.5 13.5V7" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>用量与账单</span>
+        <span class="nav-badge">SOON</span>
+      </a>
+      <a class="nav-item" href="#settings" data-nav="settings">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke-width="1.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M12.4 3.6L11 5M5 11l-1.4 1.4" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span>设置</span>
+      </a>
+    </nav>
+
+    <div class="user-card" id="userCard">
+      <div class="avatar" id="userAvatar"></div>
+      <div>
+        <div class="user-name" id="userName"></div>
+        <div class="user-plan" id="userPlan"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle"></div>
+        <div class="page-sub" id="pageSub"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="searchbox">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.2" stroke-width="1.4"/><path d="M9.5 9.5L13 13" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input id="globalSearch" placeholder="搜索任务、文件名…">
+          <kbd>⌘K</kbd>
+        </div>
+        <button class="credits" id="creditsBtn" title="查看额度详情">
+          <span class="bolt">⚡</span><span id="creditNum">—</span><span class="credits-unit">张</span>
+        </button>
+        <div class="bell-wrap">
+          <button class="icon-btn" id="bellBtn" aria-label="通知">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6.5C4 4 5.8 2.5 8 2.5s4 1.5 4 4c0 3.5 1.2 4.3 1.2 4.3H2.8S4 10 4 6.5Z" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.4 13a1.7 1.7 0 0 0 3.2 0" stroke-width="1.2"/></svg>
+            <span class="bell-dot" id="bellCount" hidden></span>
+          </button>
+          <div class="bell-panel" id="bellPanel">
+            <div class="bell-title"><span>通知</span><button class="link-btn" id="bellReadAll">全部已读</button></div>
+            <div id="bellList"></div>
+          </div>
+        </div>
+        <div class="avatar-wrap">
+          <button class="avatar avatar-btn" id="avatarBtn" aria-label="账号"></button>
+          <div class="avatar-menu" id="avatarMenu">
+            <div class="am-head"><div class="am-name" id="amName"></div><div class="am-mail" id="amMail"></div></div>
+            <button class="am-item" data-goto="settings">偏好设置</button>
+            <button class="am-item" id="logoutBtn">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace" id="workspace">
+      <div class="inner">
+
+        <!-- 工作台 -->
+        <section class="view" id="view-dash">
+          <div class="hero">
+            <span class="eyebrow">Pattern Extraction Studio</span>
+            <h1 id="greeting"></h1>
+            <p>上传服装图，自动提取印花、转透明底 PNG，质检合格后交厂打版。</p>
+            <div class="cta-row">
+              <a class="btn btn-grad" href="#new">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2.5v9M2.5 7h9" stroke-width="1.6" stroke-linecap="round"/></svg>
+                新建提取
+              </a>
+              <a class="btn btn-ghost" href="#tasks">任务中心</a>
+            </div>
+          </div>
+
+          <div class="usage-strip">
+            <span class="us-item"><span class="us-k">本月产量</span><span class="us-v" id="usOutput">—</span></span>
+            <span class="us-item"><span class="us-k">平均出稿</span><span class="us-v" id="usDur">—</span></span>
+            <span class="us-item"><span class="us-k">平均单价</span><span class="us-v" id="usPrice">—</span></span>
+            <span class="us-item"><span class="us-k">合格率</span><span class="us-v" id="usPass">—</span></span>
+            <a class="us-more" href="#usage">用量与账单 →</a>
+          </div>
+
+          <div class="dash-stack">
+            <div class="card">
+              <div class="card-head"><h2>待你质检 <span class="blk-count" id="dashQcCount"></span></h2><a href="#tasks">去质检 →</a></div>
+              <div class="thumb-strip" id="dashQcGrid"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>进行中 <span class="blk-count" id="dashActiveCount"></span></h2><a href="#tasks">全部任务 →</a></div>
+              <div id="dashActiveList"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>最近交付</h2><a href="#delivery">交付库 →</a></div>
+              <div class="thumb-strip" id="dashDeliverGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 新建提取 -->
+        <section class="view" id="view-new">
+          <div class="task-grid">
+            <div class="card">
+              <div class="src-tabs" role="tablist">
+                <button class="src-tab" role="tab" data-src="upload" aria-selected="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 11V3M8 3L4.5 6.5M8 3l3.5 3.5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  本地上传
+                </button>
+                <button class="src-tab" role="tab" data-src="api" aria-selected="false">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M5.5 5L3 8l2.5 3M10.5 5L13 8l-2.5 3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  接口订阅
+                </button>
+              </div>
+
+              <div id="panel-upload">
+                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传图片">
+                  <div class="dz-idle">
+                    <svg width="30" height="30" viewBox="0 0 28 28" fill="none"><path d="M14 19V7M14 7L9 12M14 7l5 5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    <div class="dz-primary">拖拽图片到此处，或点击选择文件(支持多选)</div>
+                    <div class="dz-caption">JPG / PNG · 每张 ≤ 30MB · 建议短边 ≥ 1200px · 单次最多 20 张</div>
+                  </div>
+                  <input type="file" id="fileInput" accept="image/png,image/jpeg" multiple hidden>
+                </div>
+                <div class="stage-head" id="stageHead" hidden>
+                  <span id="stageCount"></span>
+                  <button class="link-btn" id="stageClear">清空</button>
+                </div>
+                <div class="stage-list" id="stageList" hidden></div>
+              </div>
+
+              <div id="panel-api" hidden>
+                <div class="api-row">
+                  <div><div class="api-k">接入端点</div><div class="api-d">独立站预售成功后，把商品主图 POST 到这里，任务自动创建</div></div>
+                  <div class="api-v"><span id="apiEndpoint">—</span><button class="copy-btn" data-copy="endpoint">复制</button></div>
+                </div>
+                <div class="api-row">
+                  <div><div class="api-k">Webhook Secret</div><div class="api-d">用于校验回调签名，泄露可在后端重置</div></div>
+                  <div class="api-v"><span id="apiSecret">—</span><button class="copy-btn" data-copy="secret">复制</button></div>
+                </div>
+                <div class="api-row">
+                  <div><div class="api-k">自动提取</div><div class="api-d">收到事件后立即用默认设置执行</div></div>
+                  <button class="toggle" id="apiAutoToggle" aria-pressed="true" aria-label="自动提取开关"></button>
+                </div>
+                <div class="field-label">请求示例 <span class="en">Payload</span></div>
+                <pre class="code-block">{
+  <span class="key">"event"</span>:      <span class="str">"presale.succeeded"</span>,
+  <span class="key">"order_id"</span>:   <span class="str">"SO-20260708-1129"</span>,
+  <span class="key">"image_urls"</span>: [<span class="str">"https://cdn.yourstore.com/p/88413_main.jpg"</span>],  <span style="color:var(--faint)">// 仅传需提取的图，主图由商家侧指定;每个 URL 各建一个任务</span>
+  <span class="key">"callback"</span>:   <span class="str">"https://yourstore.com/hooks/pattern-done"</span>
+}</pre>
+                <div class="api-hint">平台不识别主图，只处理你传来的图。请在商家侧筛选后只推「需提取的图」，避免把整套商品图甩过来空跑、浪费额度。</div>
+                <div class="field-label">最近事件 <span class="en">Events</span></div>
+                <div id="apiEvents"></div>
+              </div>
+
+              <div id="sharedConfig">
+                <label class="cfg-k" for="modelSelect">模型</label>
+                <select class="cfg-select" id="modelSelect"></select>
+                <div class="model-hint" id="modelHint"></div>
+
+                <label class="cfg-k" for="resSelect" style="margin-top:12px">输出分辨率</label>
+                <select class="cfg-select" id="resSelect"></select>
+                <div class="model-hint" id="resHint"></div>
+
+                <div class="extract-note">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke-width="1.2"/><path d="M8 7.2v3.6M8 5.2v.1" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  <span>提取只生成<b>高保真印花母版</b>(透明底、最大精度)。尺寸比例、打印精度、饱和度、背景都在结果出来后于「导出设置」里调整并实时预览，无需重新提取。</span>
+                </div>
+
+                <div class="est-strip">
+                  <div class="est-item"><div class="k">预估耗时</div><div class="v" id="estTime">—</div></div>
+                  <div class="est-item"><div class="k">预估消耗</div><div class="v" id="estCost">—</div></div>
+                  <div class="est-item"><div class="k">母版格式</div><div class="v">PNG · sRGB</div></div>
+                </div>
+
+                <button class="btn btn-grad submit-btn" id="submitBtn" disabled>
+                  <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 7.5h9M8 4l3.5 3.5L8 11" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>开始提取</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">怎样拿到最好的结果</h2>
+              <div class="tips-list">
+                <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>支持三类输入</b>:模特试穿图、平铺图、印花特写，无需预处理</span></div>
+                <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>自动处理</b>:展平褶皱、去光影、遮挡补全、剔除促销角标水印</span></div>
+                <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>忠于原设计</b>:不重新配色、不增删元素、文字逐字保留</span></div>
+                <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 4.5v3.5M7 10v.1" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="7" r="5.5" stroke-width="1.3"/></svg><span><b>提取失败不扣额度</b>，可一键换模型重试</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 任务中心 -->
+        <section class="view" id="view-tasks">
+          <div class="filter-bar">
+            <button class="fchip" aria-pressed="true" data-f="all">全部</button>
+            <button class="fchip" aria-pressed="false" data-f="active">进行中</button>
+            <button class="fchip" aria-pressed="false" data-f="qc">待质检</button>
+            <button class="fchip" aria-pressed="false" data-f="rejected">不合格</button>
+            <button class="fchip" aria-pressed="false" data-f="done">已完成</button>
+            <button class="fchip" aria-pressed="false" data-f="failed">失败</button>
+            <span class="fdivider"></span>
+            <button class="fchip" aria-pressed="true" data-s="all">全部来源</button>
+            <button class="fchip" aria-pressed="false" data-s="manual">上传</button>
+            <button class="fchip" aria-pressed="false" data-s="api">API</button>
+            <div class="fsearch">
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4.2" stroke-width="1.4"/><path d="M9.5 9.5L13 13" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <input id="taskSearch" placeholder="按文件名搜索">
+            </div>
+          </div>
+          <div class="table">
+            <div class="thead"><span></span><span>文件</span><span>模型</span><span>状态</span><span>提交时间</span><span></span></div>
+            <div id="taskRows"></div>
+          </div>
+          <div class="pager">
+            <span id="pagerInfo"></span>
+            <div class="pager-btns">
+              <button id="pagePrev" aria-label="上一页">‹</button>
+              <span class="pager-num" id="pageNum"></span>
+              <button id="pageNext" aria-label="下一页">›</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 交付库:质检合格、可交厂商打版的成品，支持批量选择下载 -->
+        <section class="view" id="view-delivery">
+          <div class="deliver-bar">
+            <label class="check-all">
+              <input type="checkbox" id="deliverSelectAll">
+              <span>全选</span>
+            </label>
+            <span class="deliver-count" id="deliverCount">已选 0 张</span>
+            <div class="seg seg-sm deliver-viewtoggle" id="deliverViewToggle">
+              <button data-dv="grid" aria-pressed="true" aria-label="网格视图"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><rect x="1.5" y="1.5" width="4.5" height="4.5" rx="1" stroke-width="1.2"/><rect x="8" y="1.5" width="4.5" height="4.5" rx="1" stroke-width="1.2"/><rect x="1.5" y="8" width="4.5" height="4.5" rx="1" stroke-width="1.2"/><rect x="8" y="8" width="4.5" height="4.5" rx="1" stroke-width="1.2"/></svg></button>
+              <button data-dv="list" aria-pressed="false" aria-label="列表视图"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="deliver-actions">
+              <button class="btn btn-ghost btn-s" id="deliverRemove" disabled>打回质检</button>
+              <button class="btn btn-grad btn-s" id="deliverDownload" disabled>
+                <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path d="M7.5 2.5v7M7.5 9.5L5 7M7.5 9.5L10 7" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11.5v1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1" stroke-width="1.4" stroke-linecap="round"/></svg>
+                批量导出
+              </button>
+            </div>
+          </div>
+          <div class="deliver-hint" id="deliverHint"></div>
+          <div class="deliver-grid" id="deliverGrid"></div>
+        </section>
+
+        <!-- 用量与账单(占位) -->
+        <section class="view" id="view-usage">
+          <div class="usage-head">
+            <div class="seg seg-sm" id="usagePeriod">
+              <button data-p="month" aria-pressed="true">近 30 天</button>
+              <button data-p="week" aria-pressed="false">近 7 天</button>
+            </div>
+          </div>
+          <div class="usage-cards" id="usageCards"></div>
+          <div class="card">
+            <div class="card-head"><h2>每日产量</h2><span class="uchart-cap" id="uchartCap"></span></div>
+            <div class="uchart" id="usageChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>按模型</h2><span class="uchart-cap">产量 · 平均耗时 · 成本</span></div>
+            <div class="umodel" id="usageModels"></div>
+          </div>
+        </section>
+
+        <!-- 设置 -->
+        <section class="view" id="view-settings">
+          <div class="settings-grid">
+            <div class="card">
+              <h2 class="card-title">偏好</h2>
+              <div class="set-row">
+                <div><div class="set-k">默认模型</div><div class="set-d">新建提取时预选的模型，可临时改</div></div>
+                <select class="set-select" id="setDefaultModel"></select>
+              </div>
+              <div class="set-row">
+                <div><div class="set-k">任务完成通知</div><div class="set-d">站内铃铛 + 弹窗提醒</div></div>
+                <button class="toggle" id="setNotify" aria-pressed="true" aria-label="任务完成通知开关"></button>
+              </div>
+              <div class="set-row">
+                <div><div class="set-k">生成结果自动质检重试</div><div class="set-d">每次提取后自动质检；检出「衣料残留 / 重影 / 违规风格化」等缺陷自动换一次生成，最多重试 2 次。关掉则只生成一次、不筛（更省更快，但翻车结果会直接呈现）</div></div>
+                <button class="toggle" id="setAutoRetry" aria-pressed="true" aria-label="生成结果自动质检重试开关"></button>
+              </div>
+              <div class="set-row" id="setApiKeyRow" hidden>
+                <div><div class="set-k">Gemini API Key</div><div class="set-d">真实提取必填 · 仅保存到本机用户目录，不随程序分发</div></div>
+                <div class="set-keybox">
+                  <input type="password" class="set-input" id="setApiKey" placeholder="未设置" autocomplete="off" spellcheck="false">
+                  <button class="btn-mini" id="setApiKeySave">保存</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h2 class="card-title">尺码适配公式 <span class="card-note" id="spuName">SPU:常规 T-shirt</span></h2>
+              <p class="set-d" style="margin:0 0 8px">导出「按尺码」与尺码预览的共用算法,按 SPU(版型)维护 · 多版型 / 在线编辑后续开放</p>
+              <table class="size-table" id="sizeTable"></table>
+              <p class="set-d" style="margin-top:10px">基准码 XL（北美男 T 销量众码），按胸围阻尼缩放，系数 = 1 + k×(胸围−122)/122。<b>当前按默认 k=0.35 计算</b>（上表即此值算出）；k 只是阻尼强度，最终取值待生产同事拿实物核定，改这一个数全部尺码自动重算。印花尺寸 = 设计自身比例套 XL 基准框（烫画 38×58 / 直喷 40×53）× 系数，超平台上限（烫画 40×58 / 直喷 45×58）按自身比例封顶。</p>
+            </div>
+            <div class="card">
+              <h2 class="card-title">工作区</h2>
+              <div class="set-row">
+                <div><div class="set-k">成员</div><div class="set-d">任务按提交人隔离，互不可见</div></div>
+                <span class="set-val" id="setMembers">—</span>
+              </div>
+              <div class="set-row">
+                <div><div class="set-k">本月提取额度</div><div class="set-d">每月 1 日重置</div></div>
+                <span class="set-val accent" id="setQuota">—</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 重跑弹窗(可选相同或不同模型) -->
+<div class="modal-mask" id="rerunMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="重跑">
+    <div class="modal-head">
+      <h3>重跑</h3>
+      <button class="mini-btn" aria-label="关闭" id="rerunClose">
+        <svg viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="modal-sub">对 <b id="rerunFile"></b> 重新生成一次。可选<b>相同或不同</b>模型——生成有随机性,相同模型再跑也可能更好。原任务与结果保留,可在任务中心并排对比后取优。</p>
+    <div class="model-cards" id="rerunModels"></div>
+    <div class="rerun-res" id="rerunResRow">
+      <label class="cfg-k" for="rerunResSelect">输出分辨率</label>
+      <select class="cfg-select" id="rerunResSelect"></select>
+    </div>
+    <div class="est-strip">
+      <div class="est-item"><div class="k">输入图</div><div class="v">复用原任务</div></div>
+      <div class="est-item"><div class="k">本次消耗</div><div class="v" id="rerunCost">—</div></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-ghost" id="rerunCancel">取消</button>
+      <button class="btn btn-grad" id="rerunConfirm" disabled>确认重跑</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认弹窗(取消任务等) -->
+<div class="modal-mask" id="confirmMask">
+  <div class="modal modal-s" role="alertdialog" aria-modal="true">
+    <div class="modal-head"><h3 id="confirmTitle"></h3></div>
+    <p class="modal-sub" id="confirmText"></p>
+    <div class="modal-acts">
+      <button class="btn btn-ghost" id="confirmNo">取消</button>
+      <button class="btn btn-grad" id="confirmYes">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导出设置:对已提取母版做尺寸/占比/饱和度/背景后处理，实时预览，单张或批量应用 -->
+<div class="modal-mask" id="exportMask">
+  <div class="modal modal-export" role="dialog" aria-modal="true" aria-label="导出设置">
+    <div class="modal-head">
+      <h3 id="exportTitle">导出设置</h3>
+      <button class="mini-btn" id="exportClose" aria-label="关闭"><svg viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="export-body">
+      <div class="export-preview">
+        <div class="ep-filmstrip" id="epStrip" hidden></div>
+        <div class="ep-tabs">
+          <button class="ep-tab" data-eptab="board" aria-pressed="true">打版尺寸</button>
+          <button class="ep-tab" data-eptab="fit" aria-pressed="false">尺码预览</button>
+        </div>
+        <!-- 共享预览工具条:仅预览,两个 Tab 通用(尺码=看哪个码 / 衬底=看清印花边缘) -->
+        <div class="ep-pvbar">
+          <div class="ep-sizepills" id="epBoardSizes" hidden></div>
+          <span class="ep-pv-tag">仅预览</span>
+          <div class="seg seg-sm ep-bg" id="expBg" title="衬底(仅预览,不进导出)">
+            <button data-v="checker" aria-pressed="true" title="深:看浅色印花">深</button>
+            <button data-v="checker-light" aria-pressed="false" title="浅:看深色印花">浅</button>
+            <button data-v="solid" aria-pressed="false" title="纯色">纯</button>
+          </div>
+        </div>
+        <div class="ep-pane" id="epPaneBoard">
+          <div class="ep-frame" id="epBoardFrame">
+            <canvas id="epBoard" width="0" height="0"></canvas>
+            <button class="ep-zoom" data-zoom="board" title="全屏放大" aria-label="全屏放大"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5L13 13M4.8 6.5h3.4M6.5 4.8v3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+        <div class="ep-pane ep-pane-fit" id="epPaneFit" hidden>
+          <div class="fp">
+            <div class="fp-tools">
+              <label class="fp-check"><input type="checkbox" id="fpShowLimit" checked> 最大印花范围</label>
+              <div class="fp-actions">
+                <button class="mini-btn2" id="fpCenter">水平居中</button>
+                <button class="mini-btn2" id="fpReset">复位</button>
+              </div>
+            </div>
+            <div class="ep-frame fp-frame">
+              <svg class="fp-stage" id="fpStage" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="尺码底图与印花预览"></svg>
+              <button class="ep-zoom" data-zoom="fit" title="全屏放大" aria-label="全屏放大"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5L13 13M4.8 6.5h3.4M6.5 4.8v3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="fp-statbar">
+              <span class="fp-stat"><i class="fp-k">校验</i><span id="fpSizeStatus"></span></span>
+              <span class="fp-stat"><i class="fp-k">DPI</i><span id="fpDpiStatus"></span></span>
+              <span class="fp-stat"><i class="fp-k">占胸宽</i><b class="mono" id="fpChest"></b></span>
+              <span class="fp-stat"><i class="fp-k">领底距</i><b class="mono" id="fpNeck"></b></span>
+              <span class="fp-stat"><i class="fp-k">偏移</i><b class="mono" id="fpXoff"></b></span>
+            </div>
+            <p class="fp-note">拖动印花调位置 · 位置仅上身打样参考，不写入导出文件</p>
+          </div>
+        </div>
+        <div class="ep-dim" id="epDim"></div>
+      </div>
+      <div class="export-controls">
+        <div class="ctrl-head">导出设置<span>应用到所选任务的产出文件</span></div>
+        <div class="cfg-cell">
+          <span class="cfg-k">打版尺寸 <span class="cfg-k-note">选尺码自动算出打版大小，还原母版比例</span></span>
+          <div class="chip-multi" id="expSizes">
+            <button data-v="S" aria-pressed="false">S</button>
+            <button data-v="M" aria-pressed="false">M</button>
+            <button data-v="L" aria-pressed="true">L</button>
+            <button data-v="XL" aria-pressed="false">XL</button>
+            <button data-v="2XL" aria-pressed="false">2XL</button>
+            <button data-v="3XL" aria-pressed="false">3XL</button>
+            <button data-v="4XL" aria-pressed="false">4XL</button>
+            <button data-v="5XL" aria-pressed="false">5XL</button>
+          </div>
+          <label class="custom-toggle"><input type="checkbox" id="expCustom"> 自定义尺寸<span class="cfg-k-note">勾选后按下方 W×H 导出单张</span></label>
+          <div class="cfg-sub" id="expManualRow">
+            <label class="cm-in">宽 <input type="number" id="expWCm" min="1" max="200" value="30" disabled> cm</label>
+            <label class="cm-in">高 <input type="number" id="expHCm" min="1" max="200" value="40" disabled> cm</label>
+            <span class="cfg-k-note" id="expManualRatio"></span>
+          </div>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">打印工艺 <span class="cfg-k-note" id="expCraftHint"></span></span>
+          <div class="seg seg-sm" id="expCraft">
+            <button data-v="inkjet" aria-pressed="true">直喷</button>
+            <button data-v="transfer" aria-pressed="false">烫画</button>
+          </div>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">目标精度 <span class="cfg-k-note">期望 DPI · 实际以母版分辨率为准(不注水)</span></span>
+          <div class="seg seg-sm" id="expDpi">
+            <button data-v="300" aria-pressed="true">300 DPI · 高清</button>
+            <button data-v="150" aria-pressed="false">150 DPI · 常规</button>
+          </div>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">饱和度</span>
+          <div class="seg seg-sm" id="expSaturation">
+            <button data-v="standard" aria-pressed="true">标准</button>
+            <button data-v="natural" aria-pressed="false">自然</button>
+            <button data-v="vivid" aria-pressed="false">鲜艳</button>
+            <button data-v="rich" aria-pressed="false">浓郁</button>
+          </div>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">导出内容 <span class="cfg-k-note">每个尺码产出所选文件</span></span>
+          <div class="out-checks" id="expOutputs">
+            <label><input type="checkbox" data-out="ecom" checked> 电商图<i>原图</i></label>
+            <label><input type="checkbox" data-out="preview" checked> 预览图<i>棋盘格</i></label>
+            <label><input type="checkbox" data-out="master" checked> 生产图<i>透明母版</i></label>
+          </div>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">换算参照 <span class="cfg-k-note">像素 = cm ÷ 2.54 × DPI</span></span>
+          <table class="ep-table" id="epTable"></table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-acts">
+      <span class="export-warn" id="exportWarn" hidden></span>
+      <span class="export-scope" id="exportScope"></span>
+      <button class="btn btn-ghost" id="exportCancel">取消</button>
+      <button class="btn btn-grad" id="exportDownload">下载打版图</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导出预览全屏放大(打版刻度板 / 尺码预览) -->
+<div class="epzoom-mask" id="epZoomMask">
+  <button class="epzoom-close" id="epZoomClose" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+  <div class="epzoom-body">
+    <div class="epzoom-title" id="epZoomTitle"></div>
+    <div id="epZoomHolder"></div>
+  </div>
+</div>
+
+<!-- 对比放大查看器:原图 vs 结果，可缩放/平移，支持同步对比 -->
+<div class="viewer-mask" id="viewerMask">
+  <div class="viewer">
+    <div class="viewer-top">
+      <div class="viewer-title" id="viewerTitle"></div>
+      <div class="viewer-tools">
+        <button class="vtool vtool-text" data-vt="fit">适应复位</button>
+        <button class="vtool" data-vt="close" aria-label="关闭"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+    <div class="viewer-body">
+      <div class="vpane" data-pane="a"><span class="vlabel">原图</span><span class="vzoom-badge" id="vZoomA">100%</span><div class="vstage"><img id="vImgA" alt="原图" draggable="false"></div></div>
+      <div class="vpane vpane-result" data-pane="b"><span class="vlabel">提取结果</span><span class="vzoom-badge" id="vZoomB">100%</span><div class="vstage"><img id="vImgB" alt="提取结果" draggable="false"></div></div>
+    </div>
+    <div class="viewer-qc" id="viewerQc">
+      <button class="vqc-nav" id="vqcPrev">‹ 上一个</button>
+      <div class="vqc-mid">
+        <div class="vqc-status" id="vqcStatus"></div>
+        <div class="vqc-btns">
+          <button class="vqc-btn approve" id="vqcApprove"><svg viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vqc-label" id="vqcApproveLabel">合格入库</span></button>
+          <button class="vqc-btn reject" id="vqcReject"><svg viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke-width="1.6" stroke-linecap="round"/></svg><span class="vqc-label" id="vqcRejectLabel">不合格</span></button>
+          <button class="vqc-btn patch" id="vqcPatch" title="魔棒清孔/去残留,修完回到待质检"><svg viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5l2 2-6 6-2.5.5.5-2.5 6-6z" stroke-width="1.3" stroke-linejoin="round"/></svg>修补</button>
+        </div>
+      </div>
+      <button class="vqc-nav" id="vqcNext">下一个 ›</button>
+    </div>
+    <div class="viewer-hint">两图各自独立:滚轮缩放 · 拖拽平移 · 双击复位。判定后自动跳下一张待质检</div>
+  </div>
+</div>
+
+<!-- 印花修补台 -->
+<div class="patch-mask" id="ptMask">
+  <div class="patch-wrap">
+    <div class="patch-bar">
+      <span class="patch-title">印花修补 · <span id="ptFile"></span></span>
+      <span class="pt-sep"></span>
+      <div class="pt-group" role="group" aria-label="工具">
+        <button class="pt-tool" id="ptErase" aria-pressed="true" title="色块擦除:点一下,把相连的同色区域整块擦成透明(适合大片干净背景/残留)">🪄 色块擦除</button>
+        <button class="pt-tool" id="ptFill" aria-pressed="false" title="色块填充:点一下,把相连的同色区域整块填成指定颜色">🎨 色块填充</button>
+        <button class="pt-tool" id="ptBrush" aria-pressed="false" title="橡皮:按住拖动 → 擦成透明(手动擦,适合贴着设计的顽固/糊状污渍)">🧽 橡皮</button>
+        <button class="pt-tool" id="ptPick" aria-pressed="false" title="吸管:取色为填充色">💧 吸管</button>
+      </div>
+      <span class="pt-sep"></span>
+      <label class="pt-fld" data-tool="wand" title="颜色差异容忍度,越大选得越多">容差
+        <input type="range" id="ptTol" min="0" max="120" value="32">
+        <input type="number" id="ptTolNum" min="0" max="120" value="32">
+      </label>
+      <label class="pt-fld" data-tool="wand"><input type="checkbox" id="ptContig" checked>只选相连</label>
+      <label class="pt-fld" data-tool="wand"><input type="checkbox" id="ptFeather" checked>擦除收边</label>
+      <label class="pt-fld" data-tool="brush" style="display:none" title="橡皮头大小(半径像素)">橡皮大小
+        <input type="range" id="ptBrushSize" min="1" max="80" value="12">
+        <input type="number" id="ptBrushSizeNum" min="1" max="80" value="12">
+      </label>
+      <label class="pt-fld">填充色<input type="color" id="ptFillc" value="#ffffff"></label>
+      <span class="pt-sep"></span>
+      <button class="pt-btn" id="ptUndo" disabled title="撤销 ⌘Z">↶ 撤销</button>
+      <div class="pt-group" aria-label="缩放">
+        <button class="pt-btn" id="ptZoomOut" title="缩小">−</button>
+        <button class="pt-btn" id="ptZoomFit" title="适应窗口">适应</button>
+        <button class="pt-btn" id="ptZoomIn" title="放大">＋</button>
+      </div>
+      <span class="pt-spacer"></span>
+      <button class="pt-btn" id="ptCancel">取消</button>
+      <button class="btn btn-grad btn-s" id="ptDone">完成 · 回传待质检</button>
+      <button class="mini-btn" id="ptClose" aria-label="关闭"><svg viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="patch-stage" id="ptStage"><canvas id="ptCanvas" width="0" height="0"></canvas></div>
+    <div class="patch-status">
+      <span>模式 <b id="ptMode">擦除</b></span>
+      <span>尺寸 <b id="ptSize">—</b></span>
+      <span>缩放 <b id="ptZoom">100%</b></span>
+      <span>光标 <b id="ptPos">—</b></span>
+      <span>取样 <span class="pt-swatch" id="ptSwatch"></span> <b id="ptColor">—</b></span>
+      <span>上次影响 <b id="ptCount">0</b> px</span>
+      <span class="pt-hint">滚轮/捏合缩放(锚定光标) · 空格+拖动平移 · 双击适应 · ⌘Z 撤销</span>
+    </div>
+  </div>
+</div>
+
+<div id="toastHost" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/patch.js"></script>
+<script src="js/fitpreview.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

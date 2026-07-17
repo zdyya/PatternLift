@@ -1,0 +1,35 @@
+# ---- 密钥 / 环境（绝不提交）----
+.env
+*.env
+
+# ---- 运行时数据（现落 ~/.patternlift；仓库内旧测试数据也排除）----
+server/data/
+
+# ---- 生成产物 / 大文件 ----
+pipeline/outputs/
+eval/outputs/
+pipeline/sheet_assets/
+
+# ---- Python ----
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ---- 打包产物 ----
+build/
+dist/
+dist_local/
+*.spec
+*.zip
+
+# ---- 前端依赖 ----
+node_modules/
+web/node_modules/
+
+# ---- 前端 mock 演示样图（65M，真实后端不用；要在 fresh clone 看 mock 演示图就去掉这行）----
+web/samples/
+
+# ---- 系统 ----
+.DS_Store

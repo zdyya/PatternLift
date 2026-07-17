@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pillow>=10.0
+# 提取 pipeline 自身依赖（google-genai / numpy 等）沿用项目根已装环境

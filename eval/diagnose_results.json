@@ -1,0 +1,28 @@
+[
+  {
+    "tag": "v5_retest",
+    "image": "pod_1.png",
+    "vendor": "alibaba",
+    "model": "qwen-image-2.0-pro",
+    "model_id": "wavespeed-ai/qwen-image-2.0-pro/edit",
+    "status": "completed",
+    "response_time_ms": 43158,
+    "wall_time_s": 45.2,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/predictions/dc7354f8eaf3454f84706b0cff54ffea/1.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_1__alibaba_qwen-image-2.0-pro__v5_retest.png",
+    "price_usd": 0.07
+  },
+  {
+    "tag": "v4_rerun",
+    "image": "pod_1.png",
+    "vendor": "google",
+    "model": "nano-banana-pro-ultra",
+    "model_id": "google/nano-banana-pro/edit-ultra",
+    "status": "completed",
+    "response_time_ms": 194758,
+    "wall_time_s": 195.9,
+    "output_url": "https://d2h7xmz5gqybh9.cloudfront.net/output/f2216c77-67e3-49dd-aca8-6681270fd345-u1_59814e68-a6ee-44f6-b286-5717112c040b.png",
+    "local_output": "/Users/jimmy/VScode/Work/POD/outputs/pod_1__google_nano-banana-pro-ultra__v4_rerun.png",
+    "price_usd": 0.15
+  }
+]
