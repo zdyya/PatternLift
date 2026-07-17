@@ -44,7 +44,8 @@
 - 桌面本机用:`python3 server/launch.py`(自动开浏览器)。
 - 内网联调:`bash server/run.sh`(监听 0.0.0.0:8799;加 `PL_FAKE_PIPELINE=1` 走假提取,不烧额度)。
 - 只调前端:`cd web && python3 -m http.server`,并把 `api.js` 的 `USE_MOCK` 设为 true。
-- 打包:`bash server/build_pkg.sh` 打当前架构;M 芯片上打 Intel 包要 `arch -x86_64 env PY=<x86_64 的 python> bash server/build_pkg.sh`。完整步骤与坑见 `server/PACKAGING.md`。
+- 打包(本地):`bash server/build_pkg.sh` 打当前架构;M 芯片上打 Intel 包要 `arch -x86_64 env PY=<x86_64 的 python> bash server/build_pkg.sh`。完整步骤与坑见 `server/PACKAGING.md`。
+- 打包(推荐,CI):推一个 `v` 开头的 tag,`.github/workflows/build.yml` 会用 macOS runner 原生打两个架构的包并挂到同名 GitHub Release;免掉本地交叉编译。仍是 ad-hoc 签名,下载后需 `xattr -dr com.apple.quarantine` 放行。
 
 ## 当前状态
 
