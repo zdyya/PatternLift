@@ -9,20 +9,20 @@ description: 用 Gemini API（nano-banana-2 / nano-banana-pro）批量把服装�
 
 ## 前置条件
 
-- Gemini API Key 已写在 `/Users/jimmy/VScode/Work/POD/eval/.env` 的 `GEMINI_API_KEY=` 一行。没有就找用户要，拿到后直接写入这个文件，绝不要写进对话之外的任何文档/代码/表格。
+- Gemini API Key 已写在 `/Users/jimmy/VScode/POD/eval/.env` 的 `GEMINI_API_KEY=` 一行。没有就找用户要，拿到后直接写入这个文件，绝不要写进对话之外的任何文档/代码/表格。
 - Python 依赖：`google-genai`（官方 SDK）、`numpy`、`scipy`、`Pillow`。首次用先 `pip3 install google-genai numpy scipy pillow` 确认已装。
 
 ## 用法
 
 ```bash
-cd /Users/jimmy/VScode/Work/POD/pipeline
+cd /Users/jimmy/VScode/POD/pipeline
 python3 extract.py <输入目录> [--model nano2|pro|both] [--limit N]
 ```
 
 - `<输入目录>`：一批 jpg/png 服装照片所在的文件夹。
 - `--model`：默认 `both`（两个模型都跑）；只想测一个用 `nano2` 或 `pro`。
 - `--limit N`：只处理前 N 张，冒烟测试用。
-- 输出统一写到 `/Users/jimmy/VScode/Work/POD/pipeline/outputs/`：每张图产出——
+- 输出统一写到 `/Users/jimmy/VScode/POD/pipeline/outputs/`：每张图产出——
   - `{文件名}__cropped.png`：边界框定位+裁剪后的中间产物（见下），送进提取模型的实际输入
   - `{文件名}__{nano2|pro}_raw.png`：模型原始输出（浅色画布，未透明化）
   - `{文件名}__{nano2|pro}_transparent.png`：抠透明后的最终交付文件

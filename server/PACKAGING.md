@@ -27,7 +27,7 @@ PL_FAKE_PIPELINE=1 python3 server/launch.py
 
 ```bash
 pip3 install pyinstaller
-cd /Users/jimmy/VScode/Work/POD
+cd /Users/jimmy/VScode/POD
 bash server/build_pkg.sh
 # 产物：dist/PatternLift-arm64/（onedir，内含可执行 PatternLift）+ dist/PatternLift-arm64.zip
 ```
@@ -49,7 +49,7 @@ arch -x86_64 /tmp/pl-x86/bin/pip install pyinstaller fastapi "uvicorn[standard]"
 
 # 3) 整个打包必须在 arch -x86_64 下跑（否则 venv 的 python 仍以 arm64 启动，
 #    会把 x86_64 的 .so 塞进 arm64 目标而报 IncompatibleBinaryArchError）
-cd /Users/jimmy/VScode/Work/POD
+cd /Users/jimmy/VScode/POD
 arch -x86_64 env PY=/tmp/pl-x86/bin/python bash server/build_pkg.sh
 # 产物：dist/PatternLift-x86_64/ + dist/PatternLift-x86_64.zip
 ```
