@@ -15,13 +15,14 @@ jobs:
   build:
     name: 构建 ${{ matrix.arch }}
     strategy:
-      fail-fast: false
+      fail-fast: false   # 一个架构挂了，另一个照常出包
       matrix:
         include:
           - runner: macos-14   # Apple Silicon（arm64）→ 产出 mac-m 包
             arch: arm64
-            # 只打 arm64：内部机器都是 Apple Silicon；Intel(macos-13) runner 排队慢且在退役，
-            # 若日后要 Intel 包，见 server/PACKAGING.md（arm 上 Rosetta 交叉编译）
+          - runner: macos-13   # Intel（x86_64）→ 产出 mac-intel 包
+            arch: intel        # 注：GitHub 在逐步退役 Intel runner，若 macos-13 下线，
+                               # 需改为在 arm 上用 Rosetta 交叉编译（见 server/PACKAGING.md）
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
