@@ -73,7 +73,7 @@ const RealAPI = {
   },
   async createBatch(items) { const out = []; for (const it of items) out.push(await this.createTask(it)); return out; },
   cancelTask(id) { return this._req(`/tasks/${id}`, { method: 'DELETE' }); },
-  rerunTask(id, modelId, resolution) { return this._req(`/tasks/${id}/rerun`, { method: 'POST', body: { model_id: modelId, resolution } }); },
+  rerunTask(id, modelId, resolution, route) { return this._req(`/tasks/${id}/rerun`, { method: 'POST', body: { model_id: modelId, resolution, route } }); },
   // 质检:verdict = 'approved'(合格，进交付库) | 'rejected'(排除) | 'pending'(撤回质检)
   reviewTask(id, verdict) { return this._req(`/tasks/${id}/review`, { method: 'POST', body: { verdict } }); },
   reviewBatch(ids, verdict) { return this._req('/tasks/review-batch', { method: 'POST', body: { ids, verdict } }); },
@@ -303,13 +303,13 @@ const MockAPI = {
     return { ok: true };
   },
 
-  async rerunTask(id, modelId, resolution) {
+  async rerunTask(id, modelId, resolution, route) {
     await delay(200);
     const o = MockDB.tasks.find((x) => x.id === id);
     const model = MockDB.models.find((m) => m.id === modelId);
     const task = {
       id: 'T-0' + MockDB.seq++,
-      file_name: o.file_name, source: o.source,
+      file_name: o.file_name, source: o.source, route: route === 'cv' ? 'cv' : undefined,
       model_name: model.name, model_id: model.id, resolution: resolution || o.resolution,
       status: 'queued', submitted_at: '刚刚', cost_usd: model.cost_usd,
       original_url: o.original_url,

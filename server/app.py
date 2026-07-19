@@ -102,6 +102,17 @@ MODELS = [
 ]
 MODEL_BY_ID = {m["id"]: m for m in MODELS}
 
+
+def _gen_price_usd(key, res):
+    """按官方分辨率单价取生成成本(USD),口径与 pricing.IMAGE_GEN_PRICE_USD 一致。
+    惰性引 pricing(pipeline 已在 sys.path);缺档兜底 4K,再兜底 0。"""
+    try:
+        from pricing import IMAGE_GEN_PRICE_USD
+        tiers = IMAGE_GEN_PRICE_USD.get(key, {})
+        return round(tiers.get(res) or tiers.get("4K") or 0.0, 4)
+    except Exception:
+        return 0.0
+
 # ---------- 内存任务表 + 落盘 ----------
 _lock = threading.Lock()
 TASKS: dict[str, dict] = {}
@@ -176,6 +187,7 @@ def _run_pipeline(task_id: str):
         t.update(status="processing", progress=0.15, stage="边界定位 · 裁剪")
         _save()
         model_key = t["_model_key"]
+        route = t.get("_route", "auto")
         image_size = t.get("_image_size") or DEFAULT_RES
         # 生成结果自动质检重试(检出衣料残留/ghosting/违规风格化则换一次生成，最多默认次数)；
         # 设置里「自动质检重试」关掉则只生成一次。
@@ -200,7 +212,8 @@ def _run_pipeline(task_id: str):
                 TASKS[task_id].update(progress=0.4, stage="模型生成中")
                 _save()
             from extract import run_extract_one
-            run_extract_one(str(staged), out_dir, model_key, image_size=image_size, qc_retries=qc_retries)
+            run_extract_one(str(staged), out_dir, model_key, image_size=image_size, qc_retries=qc_retries,
+                            route_override=(None if route == "auto" else route))
 
         # 收集产物：优先透明母版，其次纯算法通道产物
         result = out_dir / f"{stem}__{model_key}_transparent.png"
@@ -287,7 +300,7 @@ def _fake_extract(staged: Path, out_dir: Path, stem: str, model_key: str):
 
 
 # ---------- FastAPI ----------
-APP_VERSION = "v0.0.1alpha"
+APP_VERSION = "v0.0.2alpha"
 app = FastAPI(title=f"PatternLift 本地后端 {APP_VERSION}")
 API = "/api/v1"
 
@@ -305,9 +318,15 @@ def logout():
 
 @app.get(API + "/models")
 def list_models():
-    return [{k: m[k] for k in ("id", "name", "desc", "eta_s", "cost_usd", "credits",
+    out = []
+    for m in MODELS:
+        prices = {r: _gen_price_usd(m["key"], r) for r in m["resolutions"]}  # 每分辨率官方价
+        d = {k: m[k] for k in ("id", "name", "desc", "eta_s", "credits",
                                "recommended", "resolutions", "default_res")}
-            for m in MODELS]
+        d["prices"] = prices
+        d["cost_usd"] = prices.get(m["default_res"]) or m.get("cost_usd")   # 卡片默认档价
+        out.append(d)
+    return out
 
 
 @app.get(API + "/resolutions")
@@ -352,7 +371,7 @@ def _settings_public() -> dict:
     s = _settings()
     k = (_load_config().get("gemini_api_key") or "").strip()
     s["has_api_key"] = bool(k)
-    s["api_key_masked"] = (k[:4] + "····" + k[-4:]) if len(k) >= 8 else ("已设置" if k else "")
+    s["api_key_masked"] = ("•" * 12) if k else ""   # 纯密文,不露头尾/长度
     return s
 
 
@@ -399,7 +418,8 @@ async def create_task(image: Optional[UploadFile] = File(default=None),
                       source: str = Form(default="manual"),
                       model_id: str = Form(default=MODELS[0]["id"]),
                       resolution: str = Form(default=DEFAULT_RES),
-                      dpi: str = Form(default="300"), bg: str = Form(default="transparent")):
+                      dpi: str = Form(default="300"), bg: str = Form(default="transparent"),
+                      route: str = Form(default="auto")):
     if image is None:
         raise HTTPException(400, "本地版仅支持文件上传创建任务")
     model = MODEL_BY_ID.get(model_id) or MODELS[0]
@@ -413,10 +433,10 @@ async def create_task(image: Optional[UploadFile] = File(default=None),
         "id": tid, "file_name": image.filename or f"{tid}{suffix}", "source": source,
         "model_id": model["id"], "model_name": model["name"], "resolution": res,
         "status": "queued", "progress": 0.0, "stage": "排队中", "eta_s": model["eta_s"],
-        "submitted_at": _now(), "cost_usd": model["cost_usd"], "rerun_of": None,
+        "submitted_at": _now(), "cost_usd": (0.0 if route == "cv" else _gen_price_usd(model["key"], res)), "rerun_of": None,
         "original_url": f"/files/upload/{src_path.name}",
         "result_url": None, "thumb_url": None,
-        "_src_path": str(src_path), "_model_key": model["key"], "_image_size": res,
+        "_src_path": str(src_path), "_model_key": model["key"], "_image_size": res, "_route": route,
         "_created": datetime.now().timestamp(),
     }
     with _lock:
@@ -452,10 +472,10 @@ def rerun_task(tid: str, body: dict = Body(default={})):
         ntid = "T-" + uuid.uuid4().hex[:8]
         task = {**old, "id": ntid, "model_id": model["id"], "model_name": model["name"],
                 "resolution": res, "key": None, "status": "queued", "progress": 0.0, "stage": "排队中",
-                "eta_s": model["eta_s"], "cost_usd": model["cost_usd"], "submitted_at": _now(),
+                "eta_s": model["eta_s"], "cost_usd": (0.0 if body.get("route", "auto") == "cv" else _gen_price_usd(model["key"], res)), "submitted_at": _now(),
                 "completed_at": None, "duration_s": None, "result_url": None, "thumb_url": None,
                 "qc": None, "error": None, "rerun_of": tid, "_model_key": model["key"],
-                "_image_size": res, "retried_by": None, "retried_at": None,
+                "_image_size": res, "_route": body.get("route", "auto"), "retried_by": None, "retried_at": None,
                 "_created": datetime.now().timestamp()}
         # 标记原任务已被重试:失败任务重试后应移出「失败」列表（新任务接棒），保留历史但不再占位
         old["retried_by"] = ntid
@@ -557,7 +577,19 @@ def index():
     html = (WEB_DIR / "index.html").read_text("utf-8")
     inject = "<script>window.PL_USE_MOCK=false;</script>"
     html = html.replace("<head>", "<head>\n" + inject, 1) if "<head>" in html else inject + html
-    return HTMLResponse(html)
+    # 防缓存:本地 css/js 追加 ?v=<文件mtime>,改动后浏览器自动取最新(免手动硬刷新)
+    import os
+    import re
+
+    def _bust(m):
+        attr, path = m.group(1), m.group(2)
+        try:
+            return f'{attr}="{path}?v={int(os.path.getmtime(WEB_DIR / path))}"'
+        except OSError:
+            return m.group(0)
+
+    html = re.sub(r'(src|href)="((?:js|css)/[^"?]+)"', _bust, html)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
 app.mount("/", StaticFiles(directory=str(WEB_DIR)), name="web")

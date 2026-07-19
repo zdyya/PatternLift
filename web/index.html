@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PatternLift · 印花提取工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 24c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v10L34 46H24c-3.3 0-6-2.7-6-6V24Z' fill='%23fff'/%3E%3Cpath d='M45 35 35 45v-6c0-2.2 1.8-4 4-4h6Z' fill='%23fff' opacity='.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -17,7 +18,7 @@
   <aside class="sidebar">
     <a class="brand" href="#dash">
       <div class="brand-mark">
-        <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M1 4L7 1L13 4V10L7 13L1 10V4Z" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.6" stroke-width="1.2"/></svg>
+        <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M2 3.5C2 2.7 2.7 2 3.5 2h7C11.3 2 12 2.7 12 3.5v4L8 12H3.5C2.7 12 2 11.3 2 10.5v-7Z" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7.5H9.5C8.7 7.5 8 8.2 8 9v3" stroke-width="1.4" stroke-linejoin="round"/></svg>
       </div>
       <div>
         <div class="brand-name">PatternLift</div>
@@ -236,7 +237,6 @@
                 <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>支持三类输入</b>:模特试穿图、平铺图、印花特写，无需预处理</span></div>
                 <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>自动处理</b>:展平褶皱、去光影、遮挡补全、剔除促销角标水印</span></div>
                 <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>忠于原设计</b>:不重新配色、不增删元素、文字逐字保留</span></div>
-                <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 4.5v3.5M7 10v.1" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="7" r="5.5" stroke-width="1.3"/></svg><span><b>提取失败不扣额度</b>，可一键换模型重试</span></div>
               </div>
             </div>
           </div>
@@ -474,6 +474,10 @@
             <button data-v="4XL" aria-pressed="false">4XL</button>
             <button data-v="5XL" aria-pressed="false">5XL</button>
           </div>
+          <div id="expSizeScope" hidden style="display:flex;align-items:center;gap:10px;margin-top:5px">
+            <span class="cfg-k-note">尺码逐图独立 · 切上方缩略图分别设</span>
+            <button class="link-btn" id="expSizeApplyAll" type="button">应用到全部</button>
+          </div>
           <label class="custom-toggle"><input type="checkbox" id="expCustom"> 自定义尺寸<span class="cfg-k-note">勾选后按下方 W×H 导出单张</span></label>
           <div class="cfg-sub" id="expManualRow">
             <label class="cm-in">宽 <input type="number" id="expWCm" min="1" max="200" value="30" disabled> cm</label>
@@ -515,6 +519,10 @@
         <div class="cfg-cell">
           <span class="cfg-k">换算参照 <span class="cfg-k-note">像素 = cm ÷ 2.54 × DPI</span></span>
           <table class="ep-table" id="epTable"></table>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">将导出的文件 <span class="cfg-k-note" id="epFileCount"></span></span>
+          <div id="epFileList" style="max-height:150px;overflow-y:auto;font-size:11.5px;line-height:1.8;color:var(--muted);font-family:var(--mono);word-break:break-all"></div>
         </div>
       </div>
     </div>
@@ -570,6 +578,7 @@
 <div class="patch-mask" id="ptMask">
   <div class="patch-wrap">
     <div class="patch-bar">
+      <div class="pt-left">
       <span class="patch-title">印花修补 · <span id="ptFile"></span></span>
       <span class="pt-sep"></span>
       <div class="pt-group" role="group" aria-label="工具">
@@ -597,10 +606,12 @@
         <button class="pt-btn" id="ptZoomFit" title="适应窗口">适应</button>
         <button class="pt-btn" id="ptZoomIn" title="放大">＋</button>
       </div>
-      <span class="pt-spacer"></span>
+      </div>
+      <div class="pt-right">
       <button class="pt-btn" id="ptCancel">取消</button>
       <button class="btn btn-grad btn-s" id="ptDone">完成 · 回传待质检</button>
       <button class="mini-btn" id="ptClose" aria-label="关闭"><svg viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      </div>
     </div>
     <div class="patch-stage" id="ptStage"><canvas id="ptCanvas" width="0" height="0"></canvas></div>
     <div class="patch-status">
@@ -610,7 +621,7 @@
       <span>光标 <b id="ptPos">—</b></span>
       <span>取样 <span class="pt-swatch" id="ptSwatch"></span> <b id="ptColor">—</b></span>
       <span>上次影响 <b id="ptCount">0</b> px</span>
-      <span class="pt-hint">滚轮/捏合缩放(锚定光标) · 空格+拖动平移 · 双击适应 · ⌘Z 撤销</span>
+      <span class="pt-hint">滚轮/捏合缩放(锚定光标) · 空格+拖动平移 · 适应按钮复位 · ⌘Z 撤销</span>
     </div>
   </div>
 </div>

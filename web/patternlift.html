@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PatternLift · 印花提取工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 24c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v10L34 46H24c-3.3 0-6-2.7-6-6V24Z' fill='%23fff'/%3E%3Cpath d='M45 35 35 45v-6c0-2.2 1.8-4 4-4h6Z' fill='%23fff' opacity='.6'/%3E%3C/svg%3E">
 <style>
 /* PatternLift · 印花提取工作台
    设计系统:深色单主题(AI 创意工具基调),紫→青品牌渐变,语义状态色独立 */
@@ -749,15 +750,15 @@ svg { display: block; }
 .meta .v { font-family: var(--mono); font-size: 12.5px; margin-top: 2px; }
 .detail-acts { margin-left: auto; display: flex; gap: 8px; }
 
-.pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
-.pager-btns { display: flex; gap: 6px; align-items: center; }
-.pager-num { min-width: 50px; text-align: center; }
+.pager { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.pager-btns { display: flex; gap: 8px; align-items: center; }
+.pager-num { min-width: 58px; text-align: center; color: var(--ink); font-weight: 600; }
 .pager-btns button {
-  border: 1px solid var(--line); background: var(--panel); border-radius: 7px;
-  min-width: 28px; height: 28px; font-family: var(--mono); font-size: 13px; color: var(--muted);
+  border: 1px solid var(--line-strong); background: var(--panel); border-radius: 8px;
+  min-width: 34px; height: 34px; font-family: var(--mono); font-size: 15px; color: var(--ink); cursor: pointer;
 }
-.pager-btns button:not([disabled]):hover { border-color: var(--line-strong); color: var(--ink); }
-.pager-btns button[disabled] { opacity: .35; cursor: not-allowed; }
+.pager-btns button:not([disabled]):hover { border-color: var(--violet); color: var(--violet); }
+.pager-btns button[disabled] { opacity: .3; cursor: not-allowed; }
 
 .empty { text-align: center; padding: 46px 20px; color: var(--faint); }
 
@@ -968,7 +969,9 @@ svg { display: block; }
 .patch-mask { position: fixed; inset: 0; z-index: 120; display: none; flex-direction: column; background: rgba(6,8,13,.92); backdrop-filter: blur(6px); }
 .patch-mask.open { display: flex; animation: maskIn .2s ease; }
 .patch-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.patch-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line-strong); }
+.patch-bar { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line-strong); }
+.pt-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.pt-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .patch-title { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .patch-title span { color: var(--cyan); }
 .pt-sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 3px; }
@@ -1044,7 +1047,7 @@ svg { display: block; }
   <aside class="sidebar">
     <a class="brand" href="#dash">
       <div class="brand-mark">
-        <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M1 4L7 1L13 4V10L7 13L1 10V4Z" stroke-width="1.4" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.6" stroke-width="1.2"/></svg>
+        <svg width="15" height="15" viewBox="0 0 14 14" fill="none"><path d="M2 3.5C2 2.7 2.7 2 3.5 2h7C11.3 2 12 2.7 12 3.5v4L8 12H3.5C2.7 12 2 11.3 2 10.5v-7Z" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7.5H9.5C8.7 7.5 8 8.2 8 9v3" stroke-width="1.4" stroke-linejoin="round"/></svg>
       </div>
       <div>
         <div class="brand-name">PatternLift</div>
@@ -1263,7 +1266,6 @@ svg { display: block; }
                 <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>支持三类输入</b>:模特试穿图、平铺图、印花特写，无需预处理</span></div>
                 <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>自动处理</b>:展平褶皱、去光影、遮挡补全、剔除促销角标水印</span></div>
                 <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5L6 11l5.5-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>忠于原设计</b>:不重新配色、不增删元素、文字逐字保留</span></div>
-                <div class="tip"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 4.5v3.5M7 10v.1" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="7" r="5.5" stroke-width="1.3"/></svg><span><b>提取失败不扣额度</b>，可一键换模型重试</span></div>
               </div>
             </div>
           </div>
@@ -1501,6 +1503,10 @@ svg { display: block; }
             <button data-v="4XL" aria-pressed="false">4XL</button>
             <button data-v="5XL" aria-pressed="false">5XL</button>
           </div>
+          <div id="expSizeScope" hidden style="display:flex;align-items:center;gap:10px;margin-top:5px">
+            <span class="cfg-k-note">尺码逐图独立 · 切上方缩略图分别设</span>
+            <button class="link-btn" id="expSizeApplyAll" type="button">应用到全部</button>
+          </div>
           <label class="custom-toggle"><input type="checkbox" id="expCustom"> 自定义尺寸<span class="cfg-k-note">勾选后按下方 W×H 导出单张</span></label>
           <div class="cfg-sub" id="expManualRow">
             <label class="cm-in">宽 <input type="number" id="expWCm" min="1" max="200" value="30" disabled> cm</label>
@@ -1542,6 +1548,10 @@ svg { display: block; }
         <div class="cfg-cell">
           <span class="cfg-k">换算参照 <span class="cfg-k-note">像素 = cm ÷ 2.54 × DPI</span></span>
           <table class="ep-table" id="epTable"></table>
+        </div>
+        <div class="cfg-cell">
+          <span class="cfg-k">将导出的文件 <span class="cfg-k-note" id="epFileCount"></span></span>
+          <div id="epFileList" style="max-height:150px;overflow-y:auto;font-size:11.5px;line-height:1.8;color:var(--muted);font-family:var(--mono);word-break:break-all"></div>
         </div>
       </div>
     </div>
@@ -1597,6 +1607,7 @@ svg { display: block; }
 <div class="patch-mask" id="ptMask">
   <div class="patch-wrap">
     <div class="patch-bar">
+      <div class="pt-left">
       <span class="patch-title">印花修补 · <span id="ptFile"></span></span>
       <span class="pt-sep"></span>
       <div class="pt-group" role="group" aria-label="工具">
@@ -1624,10 +1635,12 @@ svg { display: block; }
         <button class="pt-btn" id="ptZoomFit" title="适应窗口">适应</button>
         <button class="pt-btn" id="ptZoomIn" title="放大">＋</button>
       </div>
-      <span class="pt-spacer"></span>
+      </div>
+      <div class="pt-right">
       <button class="pt-btn" id="ptCancel">取消</button>
       <button class="btn btn-grad btn-s" id="ptDone">完成 · 回传待质检</button>
       <button class="mini-btn" id="ptClose" aria-label="关闭"><svg viewBox="0 0 15 15" fill="none"><path d="M4 4l7 7M11 4l-7 7" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      </div>
     </div>
     <div class="patch-stage" id="ptStage"><canvas id="ptCanvas" width="0" height="0"></canvas></div>
     <div class="patch-status">
@@ -1637,7 +1650,7 @@ svg { display: block; }
       <span>光标 <b id="ptPos">—</b></span>
       <span>取样 <span class="pt-swatch" id="ptSwatch"></span> <b id="ptColor">—</b></span>
       <span>上次影响 <b id="ptCount">0</b> px</span>
-      <span class="pt-hint">滚轮/捏合缩放(锚定光标) · 空格+拖动平移 · 双击适应 · ⌘Z 撤销</span>
+      <span class="pt-hint">滚轮/捏合缩放(锚定光标) · 空格+拖动平移 · 适应按钮复位 · ⌘Z 撤销</span>
     </div>
   </div>
 </div>
@@ -1720,7 +1733,7 @@ const RealAPI = {
   },
   async createBatch(items) { const out = []; for (const it of items) out.push(await this.createTask(it)); return out; },
   cancelTask(id) { return this._req(`/tasks/${id}`, { method: 'DELETE' }); },
-  rerunTask(id, modelId, resolution) { return this._req(`/tasks/${id}/rerun`, { method: 'POST', body: { model_id: modelId, resolution } }); },
+  rerunTask(id, modelId, resolution, route) { return this._req(`/tasks/${id}/rerun`, { method: 'POST', body: { model_id: modelId, resolution, route } }); },
   // 质检:verdict = 'approved'(合格，进交付库) | 'rejected'(排除) | 'pending'(撤回质检)
   reviewTask(id, verdict) { return this._req(`/tasks/${id}/review`, { method: 'POST', body: { verdict } }); },
   reviewBatch(ids, verdict) { return this._req('/tasks/review-batch', { method: 'POST', body: { ids, verdict } }); },
@@ -1950,13 +1963,13 @@ const MockAPI = {
     return { ok: true };
   },
 
-  async rerunTask(id, modelId, resolution) {
+  async rerunTask(id, modelId, resolution, route) {
     await delay(200);
     const o = MockDB.tasks.find((x) => x.id === id);
     const model = MockDB.models.find((m) => m.id === modelId);
     const task = {
       id: 'T-0' + MockDB.seq++,
-      file_name: o.file_name, source: o.source,
+      file_name: o.file_name, source: o.source, route: route === 'cv' ? 'cv' : undefined,
       model_name: model.name, model_id: model.id, resolution: resolution || o.resolution,
       status: 'queued', submitted_at: '刚刚', cost_usd: model.cost_usd,
       original_url: o.original_url,
@@ -2130,6 +2143,7 @@ window.PatchTool = (function () {
     cv.style.width = (W * zoom) + 'px';
     cv.style.height = (H * zoom) + 'px';
     $('ptZoom').textContent = Math.round(zoom * 100) + '%';
+    updateBrushCursor();
   }
   function zoomAt(clientX, clientY, factor) {
     if (!W) return;
@@ -2169,11 +2183,22 @@ window.PatchTool = (function () {
     // 魔棒参数(容差/只选相连/收边)只在色块擦除/填充时露；橡皮大小只在橡皮时露
     document.querySelectorAll('.patch-bar [data-tool="wand"]').forEach((el) => { el.style.display = isWand(m) ? '' : 'none'; });
     document.querySelectorAll('.patch-bar [data-tool="brush"]').forEach((el) => { el.style.display = m === 'brush' ? '' : 'none'; });
+    updateBrushCursor();
   }
 
   /* ---------- 橡皮:按住拖动涂抹成透明,整段一笔一次撤销 ---------- */
   let painting = false, strokePrev = null, lastBx = 0, lastBy = 0;
   function brushRadius() { return Math.max(1, +$('ptBrushSize').value); }
+  // 橡皮范围指示:跟随光标的圆圈(屏幕直径 = 半径×2×缩放),亮白+深色外圈,深浅底都可见
+  let bcx = 0, bcy = 0;
+  function updateBrushCursor() {
+    const el = $('ptBrushCursor'); if (!el) return;
+    if (mode !== 'brush' || !imgData) { el.style.display = 'none'; return; }
+    const dpx = brushRadius() * 2 * zoom;
+    el.style.width = el.style.height = dpx + 'px';
+    el.style.left = bcx + 'px'; el.style.top = bcy + 'px';
+    el.style.display = 'block';
+  }
   function stampBrush(cx, cy) {                       // 在 (cx,cy) 盖一个实心圆,擦成透明
     const r = brushRadius(), r2 = r * r, d = imgData.data;
     const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
@@ -2214,6 +2239,38 @@ window.PatchTool = (function () {
   function init() {
     if (inited) return;
     cv = $('ptCanvas'); ctx = cv.getContext('2d', { willReadFrequently: true }); stage = $('ptStage');
+    if (!$('ptBrushCursor')) {   // 橡皮范围圈:亮白描边 + 深色内外圈,深浅底都清晰;不拦鼠标
+      const bc = document.createElement('div');
+      bc.id = 'ptBrushCursor';
+      bc.style.cssText = 'position:fixed;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.55);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:9999;';
+      document.body.appendChild(bc);
+    }
+    if (!$('ptRef')) {   // 原图参照:悬浮小窗,可拖动/收起,帮助定位要修补的位置,不挡画布
+      const ref = document.createElement('div');
+      ref.id = 'ptRef';
+      ref.style.cssText = 'position:fixed;top:96px;right:28px;width:230px;z-index:9998;background:#0d1017;border:1px solid #333a48;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55);overflow:hidden;display:none';
+      ref.innerHTML = '<div id="ptRefBar" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12px;color:#cfd6e6;background:#161b26;cursor:move;user-select:none"><span>原图参照</span><span id="ptRefMin" style="cursor:pointer;padding:0 6px">–</span></div><img id="ptRefImg" alt="原图" style="display:block;width:100%;max-height:58vh;object-fit:contain;background:#0d1017">';
+      document.body.appendChild(ref);
+      const pill = document.createElement('button');
+      pill.id = 'ptRefPill'; pill.type = 'button'; pill.textContent = '🖼 原图';
+      pill.style.cssText = 'position:fixed;top:96px;right:28px;z-index:9998;display:none;padding:6px 11px;border-radius:8px;border:1px solid #333a48;background:#161b26;color:#cfd6e6;font-size:12px;cursor:pointer';
+      document.body.appendChild(pill);
+      $('ptRefMin').onclick = () => { ref.style.display = 'none'; pill.style.display = 'block'; };
+      pill.onclick = () => { pill.style.display = 'none'; ref.style.display = 'block'; };
+      let rd = null;   // 拖动
+      $('ptRefBar').addEventListener('pointerdown', (e) => {
+        if (e.target === $('ptRefMin')) return;
+        const r = ref.getBoundingClientRect();
+        rd = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+        try { $('ptRefBar').setPointerCapture(e.pointerId); } catch (x) {}
+        e.preventDefault();
+      });
+      $('ptRefBar').addEventListener('pointermove', (e) => {
+        if (!rd) return;
+        ref.style.left = (e.clientX - rd.dx) + 'px'; ref.style.top = (e.clientY - rd.dy) + 'px'; ref.style.right = 'auto';
+      });
+      $('ptRefBar').addEventListener('pointerup', (e) => { rd = null; try { $('ptRefBar').releasePointerCapture(e.pointerId); } catch (x) {} });
+    }
 
     $('ptErase').onclick = () => setMode('erase');
     $('ptFill').onclick = () => setMode('fill');
@@ -2224,8 +2281,8 @@ window.PatchTool = (function () {
     tol.oninput = () => { tolNum.value = tol.value; };
     tolNum.oninput = () => { tol.value = tolNum.value; };
     const bsz = $('ptBrushSize'), bszNum = $('ptBrushSizeNum');
-    bsz.oninput = () => { bszNum.value = bsz.value; };
-    bszNum.oninput = () => { bsz.value = bszNum.value; };
+    bsz.oninput = () => { bszNum.value = bsz.value; updateBrushCursor(); };
+    bszNum.oninput = () => { bsz.value = bszNum.value; updateBrushCursor(); };
 
     $('ptUndo').onclick = doUndo;
     $('ptZoomIn').onclick = () => zoomCenter(1.25);
@@ -2273,10 +2330,10 @@ window.PatchTool = (function () {
       if (panning) { panning = false; cv.style.cursor = spaceDown ? 'grab' : (mode === 'pick' ? 'copy' : 'crosshair'); }
       if (painting) brushEnd();   // 橡皮:收笔合并撤销
     });
-    cv.addEventListener('dblclick', fitZoom);
 
     // 悬停取样显示
     cv.addEventListener('mousemove', (e) => {
+      bcx = e.clientX; bcy = e.clientY; updateBrushCursor();   // 橡皮范围圈跟随
       if (!imgData) return;
       const { x, y } = pointerPx(e);
       if (x < 0 || y < 0 || x >= W || y >= H) { $('ptPos').textContent = '—'; return; }
@@ -2286,6 +2343,7 @@ window.PatchTool = (function () {
       $('ptSwatch').style.background = transparent ? 'transparent' : rgbHex(d[p], d[p + 1], d[p + 2]);
       $('ptColor').textContent = transparent ? '透明' : rgbHex(d[p], d[p + 1], d[p + 2]);
     });
+    cv.addEventListener('mouseleave', () => { const el = $('ptBrushCursor'); if (el) el.style.display = 'none'; });
 
     // 点击执行
     cv.addEventListener('click', (e) => {
@@ -2316,6 +2374,11 @@ window.PatchTool = (function () {
     if (!inited) init();
     onExport = opts.onExport || null;
     fileName = opts.fileName || 'result.png';
+    const refEl = $('ptRef'), refPill = $('ptRefPill');   // 原图参照
+    if (refEl) {
+      if (opts.refUrl) { $('ptRefImg').src = opts.refUrl; refEl.style.display = 'block'; if (refPill) refPill.style.display = 'none'; }
+      else { refEl.style.display = 'none'; if (refPill) refPill.style.display = 'none'; }
+    }
     const im = new Image();
     im.crossOrigin = 'anonymous';                 // 允许 getImageData(需同源或带 CORS 头)
     im.onload = () => {
@@ -2347,6 +2410,7 @@ window.PatchTool = (function () {
   function close(exported) {
     $('ptMask').classList.remove('open');
     imgData = null; W = H = 0; undoStack.length = 0;
+    ['ptRef', 'ptRefPill', 'ptBrushCursor'].forEach((id) => { const el = $(id); if (el) el.style.display = 'none'; });
     if (!exported) onExport = null;
   }
 
@@ -2671,7 +2735,7 @@ window.FitPreview = (function () {
     filter: 'all',
     srcFilter: 'all',
     page: 1,
-    pageSize: 8,
+    pageSize: 24,
     openTasks: new Set(),       // 展开详情的任务 id
     deliverySelected: new Set(), // 交付库勾选的任务 id
     deliveryView: 'grid',       // 交付库视图:grid | list
@@ -2688,6 +2752,7 @@ window.FitPreview = (function () {
       outputs: { ecom: true, preview: true, master: true } },   // 三标准产物,可选
     exportIds: [],
     exportIdx: 0,         // 批量导出时当前预览的第几张
+    exportSizesById: {},  // 每文件独立的尺码选择 {taskId:[尺码...]}
     previewSize: 'L',     // 当前预览的尺码(在已选尺码中)
     exportTab: 'board',   // board=打版尺寸刻度板 / fit=尺码预览
     // 放大对比快速质检队列
@@ -2695,7 +2760,7 @@ window.FitPreview = (function () {
     viewerIndex: 0,
     // 重跑弹窗
     rerunTask: null,
-    rerunModelId: null,
+    rerunChoice: 'auto',
     rerunIsRetry: false,
     seenNoticeIds: new Set(),
     usagePeriod: 'month',
@@ -3081,7 +3146,8 @@ window.FitPreview = (function () {
     const meta = (id) => state.resolutions.find((r) => r.id === id) || { id, name: id };
     sel.innerHTML = ids.map((id) => {
       const r = meta(id);
-      return `<option value="${esc(id)}" ${id === state.selectedResolution ? 'selected' : ''}>${esc(r.name)}${r.px ? ` · ~${r.px}px` : ''}${id === (m && m.default_res) ? ' · 默认' : ''}</option>`;
+      const price = m && m.prices ? m.prices[id] : null;
+      return `<option value="${esc(id)}" ${id === state.selectedResolution ? 'selected' : ''}>${esc(r.name)}${r.px ? ` · ~${r.px}px` : ''}${price != null ? ` · $${price}` : ''}${id === (m && m.default_res) ? ' · 默认' : ''}</option>`;
     }).join('');
     renderResHint();
   }
@@ -3164,7 +3230,8 @@ window.FitPreview = (function () {
         || (['queued', 'processing', 'done'].includes(state.filter) && t.status === state.filter);
       const okS = state.srcFilter === 'all' || t.source === state.srcFilter;
       const okQ = !q || t.file_name.toLowerCase().includes(q);
-      return okF && okS && okQ;
+      // 已入库(合格)的归交付库,任务中心一律不显示;打回后 qc 转回 pending 会重新出现
+      return okF && okS && okQ && t.qc !== 'approved';
     });
   }
 
@@ -3493,6 +3560,7 @@ window.FitPreview = (function () {
   /* ================= 导出设置(cm 尺寸 + 刻度板/上身预览 + 参照表 + 批量) ================= */
   const SAT = { standard: 1, natural: 0.82, vivid: 1.3, rich: 1.6 };
   const CM_MIN = 0.2, DPI_MIN = 72, DPI_MAX = 400;   // 平台级约束(与 SPU 无关)
+  const PROD_DPI = 75;   // 生产线要求的最低交付 DPI，低于此在导出预览软提示
 
   /* SPU(版型)配置:尺码适配公式按 SPU 维护,一处可扩展多套。见 docs/尺码适配公式.md
    * 每个 SPU 自带:尺码表(胸围驱动缩放 + 肩宽/衣长/袖长供画版型)、基准码、阻尼系数 k、各工艺基准框与平台上限。
@@ -3558,6 +3626,13 @@ window.FitPreview = (function () {
     if (cfg.sizeMode === 'manual') return [{ label: '手动', wCm: cfg.wCm, hCm: cfg.hCm }];
     return SIZE_ORDER.filter((s) => cfg.sizes.includes(s)).map((code) => ({ label: code, ...gradePrint(code, cfg.craft) }));
   }
+  function curExportId() { return state.exportIds[state.exportIdx]; }
+  // 某文件参与导出的尺寸(尺码逐图独立;手动模式为全局单张自定义)
+  function sizesForTask(id, cfg) {
+    if (cfg.sizeMode === 'manual') return [{ label: '手动', wCm: cfg.wCm, hCm: cfg.hCm }];
+    const sel = state.exportSizesById[id] || cfg.sizes || [];
+    return SIZE_ORDER.filter((s) => sel.includes(s)).map((code) => ({ label: code, ...gradePrint(code, cfg.craft) }));
+  }
   // cm → 像素:目标 cm×DPI,但不超采(不超过母版原生长边)也不超 4K。effDpi=实际精度
   function pxDims(wCm, hCm, dpi) {
     let w = cmToPx(wCm, +dpi), h = cmToPx(hCm, +dpi);
@@ -3592,9 +3667,17 @@ window.FitPreview = (function () {
       const v = btn.dataset.v, cur = state.exportCfg.sizes;
       const next = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v];   // 允许全部取消，全空时锁下载
       state.exportCfg.sizes = next;
+      if (curExportId()) state.exportSizesById[curExportId()] = next.slice();   // 写回当前文件的尺码
       $('#expSizes').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(next.includes(b.dataset.v))));
       refreshExport();
     }));
+    const applyAll = $('#expSizeApplyAll');
+    if (applyAll) applyAll.addEventListener('click', () => {
+      const cur = (state.exportSizesById[curExportId()] || state.exportCfg.sizes || []).slice();
+      state.exportIds.forEach((id) => { state.exportSizesById[id] = cur.slice(); });
+      toast(`已把当前尺码应用到全部 ${state.exportIds.length} 个文件`);
+      renderExportPreview();
+    });
     // 自定义尺寸:关=尺码自动(W×H 只读参考);开=手动输入,尺码停用
     $('#expCustom').addEventListener('change', (e) => {
       state.exportCfg.sizeMode = e.target.checked ? 'manual' : 'size';
@@ -3672,6 +3755,12 @@ window.FitPreview = (function () {
   // 批量预览:切换到第 idx 张
   function setExportPreview(idx) {
     state.exportIdx = Math.max(0, Math.min(state.exportIds.length - 1, idx));
+    // 切到该文件:载入它自己的尺码选择并同步 chips
+    const sel = state.exportSizesById[curExportId()];
+    if (sel && state.exportCfg.sizeMode === 'size') {
+      state.exportCfg.sizes = sel.slice();
+      const es = $('#expSizes'); if (es) es.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(sel.includes(b.dataset.v))));
+    }
     renderStrip();
     loadEpImage();
     renderExportPreview();
@@ -3680,6 +3769,7 @@ window.FitPreview = (function () {
   // 缩略图胶片条(仅多选时显示)
   function renderStrip() {
     const strip = $('#epStrip'); if (!strip) return;
+    const scope = $('#expSizeScope'); if (scope) scope.hidden = state.exportIds.length <= 1;   // 尺码逐图提示仅多文件时显示
     if (state.exportIds.length <= 1) { strip.hidden = true; strip.innerHTML = ''; return; }
     strip.hidden = false;
     strip.innerHTML = state.exportIds.map((id, i) => {
@@ -3693,6 +3783,9 @@ window.FitPreview = (function () {
     if (!ids.length) return;
     state.exportIds = ids;
     state.exportIdx = 0;
+    // 每文件初始化尺码:已有则沿用,否则用当前默认 sizes
+    ids.forEach((id) => { if (!state.exportSizesById[id]) state.exportSizesById[id] = (state.exportCfg.sizes || ['L']).slice(); });
+    state.exportCfg.sizes = (state.exportSizesById[ids[0]] || ['L']).slice();
     const cfg0 = state.exportCfg;
     state.previewSize = (cfg0.sizeMode === 'size' && cfg0.sizes[0]) ? cfg0.sizes[0] : 'L';
     const first = state.tasks.find((t) => t.id === ids[0]);
@@ -3790,8 +3883,31 @@ window.FitPreview = (function () {
     $('#expManualRow').classList.toggle('is-ref', !custom);
   }
 
+  // 导出前的文件名清单(命名与 doExportDownload 一致,尺码写在名里)
+  function exportFileNames() {
+    const cfg = state.exportCfg, o = cfg.outputs;
+    const names = [];
+    for (const id of state.exportIds) {
+      const t = state.tasks.find((x) => x.id === id); if (!t) continue;
+      const base = designBase(t.file_name);
+      const sizes = sizesForTask(id, cfg).filter((s) => fitsCraft(s.wCm, s.hCm, cfg.craft).ok);
+      if (o.ecom) names.push(`${base}_电商图.png`);
+      for (const s of sizes) {
+        if (o.master) names.push(`${base}_生产图_${sizeTag(cfg, s)}.png`);
+        if (o.preview) names.push(`${base}_预览图_${sizeTag(cfg, s)}.png`);
+      }
+    }
+    return names;
+  }
+  function updateExportFileList() {
+    const el = $('#epFileList'); if (!el) return;
+    const names = exportFileNames();
+    if ($('#epFileCount')) $('#epFileCount').textContent = `共 ${names.length} 个`;
+    el.innerHTML = names.length ? names.map((n) => `<div>${esc(n)}</div>`).join('') : '<div>(未选产物或尺码)</div>';
+  }
   function renderExportPreview() {
     const cfg = state.exportCfg;
+    updateExportFileList();
     const craft = CRAFTS[cfg.craft] || CRAFTS.inkjet;
     const sizes = exportSizes(cfg);
     const warn = $('#exportWarn'), btn = $('#exportDownload');
@@ -3817,9 +3933,9 @@ window.FitPreview = (function () {
       const grad = s.capped ? ' · 封顶' : '';
       const fit = fitsCraft(s.wCm, s.hCm, cfg.craft);
       if (!fit.ok) bad.push({ label: s.label, why: fit.why });
-      if (d.lowDpi) low.push(s.label);
-      const dpiTag = ` · 实际~${d.effDpi}DPI` + (d.lowDpi ? '⚠' : (d.srcCap ? '(源限)' : ''));
-      const cls = (!fit.ok || d.lowDpi) ? ' class="ep-row-bad"' : '';
+      if (d.effDpi < PROD_DPI) low.push(s.label);
+      const dpiTag = ` · 实际~${d.effDpi}DPI` + (d.effDpi < PROD_DPI ? '⚠低于生产线75' : (d.srcCap ? '(源限)' : ''));
+      const cls = (!fit.ok || d.effDpi < PROD_DPI) ? ' class="ep-row-bad"' : '';
       const flag = fit.ok ? '' : ` · ⚠${fit.why}`;
       return `<tr${cls}><td>${cfg.sizeMode === 'size' ? s.label : '目标'}</td><td>${s.wCm}×${s.hCm}cm · ${d.w}×${d.h}px${dpiTag}${grad}${flag}</td></tr>`;
     }).join('');
@@ -3856,7 +3972,7 @@ window.FitPreview = (function () {
         : `${bad.map((b) => b.label).join('、')} 超 ${craft.name} 可印区`;
       btn.disabled = true;
     } else {
-      const total = exportFileCount(cfg, state.exportIds.length, sizes.length);
+      const total = exportFileNames().length;   // 逐文件各自尺码,按真实清单计数(不再假设各文件尺码数相同)
       btn.disabled = total === 0;
       btn.textContent = total === 0 ? '选择导出内容' : (total > 1 ? `下载 ${total} 个文件` : '下载文件');
       // 源分辨率不足(实际 <72DPI):告警但不锁下载(是否接受由你定)
@@ -3937,14 +4053,30 @@ window.FitPreview = (function () {
     return fileName.replace(/\.(png|jpe?g|webp)$/i, '').replace(/_(?:S|M|L|XL|[2-5]XL)_\d+dpi$/i, '');
   }
   function sizeTag(cfg, s) {
-    return `${cfg.sizeMode === 'size' ? s.label + '_' : ''}${s.wCm}x${s.hCm}cm_${cfg.dpi}dpi`;
+    return `${cfg.sizeMode === 'size' ? s.label + '_' : ''}${s.wCm}x${s.hCm}cm`;
+  }
+  // 给 canvas 导出的 PNG 注入 pHYs 块，写入物理 DPI(浏览器 toBlob 默认不写，打版软件据此读物理尺寸)
+  const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+  function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function pngWithDpi(bytes, dpi) {
+    const ppm = Math.round(dpi / 0.0254);                    // 像素/米
+    const chunk = new Uint8Array(21);                        // len(4)+type(4)+data(9)+crc(4)
+    const dv = new DataView(chunk.buffer);
+    dv.setUint32(0, 9);                                      // data 长度
+    chunk.set([0x70, 0x48, 0x59, 0x73], 4);                  // "pHYs"
+    dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;   // ppuX, ppuY, unit=米
+    dv.setUint32(17, crc32(chunk.subarray(4, 17)));          // crc(类型+data)
+    const at = 33;                                           // 8B 签名 + 25B IHDR，插在 IHDR 之后
+    const out = new Uint8Array(bytes.length + 21);
+    out.set(bytes.subarray(0, at), 0); out.set(chunk, at); out.set(bytes.subarray(at), at + 21);
+    return out;
   }
   // 生产图:透明母版 / 预览图:棋盘格合成。checker=true 则填深棋盘底
   function renderProductBlob(url, cfg, size, checker) {
     return new Promise((resolve) => {
-      const { w, h } = pxDims(size.wCm, size.hCm, cfg.dpi);
+      const { w, h, effDpi } = pxDims(size.wCm, size.hCm, cfg.dpi);
       const canvas = document.createElement('canvas');
-      canvas.width = Math.min(w, 1600); canvas.height = Math.max(1, Math.round(canvas.width * h / w)); // demo 降采样
+      canvas.width = w; canvas.height = Math.max(1, h);      // 按 cm×DPI 出全分辨率(pxDims 已封顶母版源/4K)
       const ctx = canvas.getContext('2d');
       if (checker) {
         const cell = Math.max(6, Math.round(canvas.width / 40));
@@ -3961,8 +4093,32 @@ window.FitPreview = (function () {
           const dw = img.width * scale, dh = img.height * scale;
           ctx.filter = `saturate(${SAT[cfg.saturation]})`;
           ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
-          canvas.toBlob((blob) => resolve(blob), 'image/png');
+          canvas.toBlob(async (blob) => {
+            if (!blob) return resolve(null);
+            try { const buf = new Uint8Array(await blob.arrayBuffer()); resolve(new Blob([pngWithDpi(buf, effDpi)], { type: 'image/png' })); }
+            catch (e) { resolve(blob); }
+          }, 'image/png');
         } catch (e) { resolve(null); }   // 跨域污染 → 跳过
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+  }
+  // 电商图:原图重编码为 PNG 并写入 DPI(与生产图/预览图统一格式;平台要求所有图带 DPI)
+  function renderEcomBlob(url, dpi) {
+    return new Promise((resolve) => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          c.toBlob(async (blob) => {
+            if (!blob) return resolve(null);
+            const buf = new Uint8Array(await blob.arrayBuffer());
+            resolve(new Blob([pngWithDpi(buf, dpi)], { type: 'image/png' }));
+          }, 'image/png');
+        } catch (e) { resolve(null); }
       };
       img.onerror = () => resolve(null);
       img.src = url;
@@ -3983,18 +4139,18 @@ window.FitPreview = (function () {
     if (btn.disabled) return;                       // 越界时按钮禁用
     btn.disabled = true;
     const cfg = state.exportCfg, o = cfg.outputs;
-    const sizes = exportSizes(cfg).filter((s) => fitsCraft(s.wCm, s.hCm, cfg.craft).ok);
-    if (!sizes.length || !(o.ecom || o.preview || o.master)) { btn.disabled = false; return; }
+    if (!(o.ecom || o.preview || o.master)) { btn.disabled = false; return; }
     const items = [];
     let attempted = 0, done = 0;
     for (const id of state.exportIds) {
       const t = state.tasks.find((x) => x.id === id);
       if (!t) continue;
       const base = designBase(t.file_name);
-      if (o.ecom) {                                  // 电商图:原图,每设计一张
+      const sizes = sizesForTask(id, cfg).filter((s) => fitsCraft(s.wCm, s.hCm, cfg.craft).ok);   // 每文件各自尺码
+      if (o.ecom) {                                  // 电商图:重编码为 PNG + 写占位 DPI 72(平台要求带 DPI,但此图不用于打印)
         attempted++;
-        const b = await fetchBlob(t.original_url || t.result_url);
-        if (b) { const ext = (t.original_url || '').match(/\.(jpe?g|png|webp)/i)?.[1] || 'png'; items.push({ name: `${base}_电商图.${ext.toLowerCase()}`, blob: b }); done++; }
+        const b = await renderEcomBlob(t.original_url || t.result_url, 72);
+        if (b) { items.push({ name: `${base}_电商图.png`, blob: b }); done++; }
       }
       for (const s of sizes) {
         if (o.master) { attempted++; const b = await renderProductBlob(t.result_url, cfg, s, false); if (b) { items.push({ name: `${base}_生产图_${sizeTag(cfg, s)}.png`, blob: b }); done++; } }
@@ -4093,7 +4249,7 @@ window.FitPreview = (function () {
     const t = state.tasks.find((x) => x.id === q[idx]);
     if (!t) return;
     $('#vImgA').src = t.original_url;
-    $('#vImgB').src = t.result_url;
+    $('#vImgB').src = t.result_url + (t.result_url.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now();   // 强制刷新,排除图片缓存
     const multi = q.length > 1;
     $('#viewerTitle').textContent = `${t.file_name} · ${t.model_name}` + (multi ? ` · 第 ${idx + 1} / ${q.length}` : '');
     if (initViewer._reset) initViewer._reset();
@@ -4120,11 +4276,13 @@ window.FitPreview = (function () {
     PatchTool.open({
       url: t.result_url,
       fileName: t.file_name,
+      refUrl: t.original_url,
       onExport: async (blob) => {
         try {
           const res = await API.patchTask(t.id, blob);
           t.result_url = res.result_url; t.thumb_url = res.thumb_url; t.qc = res.qc;
-          toast('修补已回传，该结果已转回待质检');
+          console.log('[patch] 回传成功,新 result_url =', res.result_url);
+          toast('✅ 修补回传成功 · 预览已刷新');   // 全新文案:看到它=你在跑最新 JS
           if ($('#viewerMask').classList.contains('open')) loadViewerTask(state.viewerIndex);
           if ($('#exportMask').classList.contains('open')) setExportPreview(state.exportIdx);
           renderTasks(); updateDeliveryCount();
@@ -4142,12 +4300,15 @@ window.FitPreview = (function () {
     const id = q[state.viewerIndex];
     if (!id) return;
     await reviewTask(id, verdict, true); // 静默:靠按钮高亮 + 自动翻页反馈，不弹 toast
-    if (q.length > 1 && state.viewerIndex < q.length - 1) {
-      loadViewerTask(state.viewerIndex + 1); // 连续:自动跳下一张
-    } else {
-      loadViewerTask(state.viewerIndex);     // 刷新按钮态
-      if (q.length > 1) toast('这批待质检已检完');
+    // 环形流转:判定后跳到下一个「仍待质检」的(绕回开头),全判完才停下提示
+    let next = -1;
+    for (let step = 1; step <= q.length; step++) {
+      const i = (state.viewerIndex + step) % q.length;
+      const t = state.tasks.find((x) => x.id === q[i]);
+      if (t && t.qc === 'pending') { next = i; break; }
     }
+    if (next >= 0) loadViewerTask(next);
+    else { loadViewerTask(state.viewerIndex); if (q.length > 1) toast('这批待质检已检完'); }
   }
 
   /* ================= 重跑 / 重试弹窗(同一弹窗，均可自主选模型) ================= */
@@ -4155,16 +4316,9 @@ window.FitPreview = (function () {
     state.rerunTask = state.tasks.find((x) => x.id === id);
     state.rerunIsRetry = isRetry;
     // 失败重试:默认预选一个非本次模型作为备用(可改);结果重跑:不预选，用户自己挑
-    if (isRetry) {
-      const fallback = state.models.find((m) => m.id !== state.rerunTask.model_id);
-      state.rerunModelId = fallback ? fallback.id : null;
-    } else {
-      state.rerunModelId = null;
-    }
-    // 默认沿用原任务分辨率(若当前模型支持)，否则落该模型默认档
-    const rm = state.models.find((m) => m.id === state.rerunModelId);
-    const prev = state.rerunTask.resolution;
-    state.rerunResolution = (rm && rm.resolutions && rm.resolutions.includes(prev)) ? prev : (rm && rm.default_res) || null;
+    // 扁平选择:auto / cv / <模型id>，默认自动分流
+    state.rerunChoice = 'auto';
+    state.rerunResolution = state.rerunTask.resolution || null;
     $('#rerunMask').querySelector('h3').textContent = isRetry ? '重试任务' : '重跑';
     $('#rerunFile').textContent = `${state.rerunTask.file_name}(${state.rerunTask.id})`;
     renderRerunModels();
@@ -4173,36 +4327,41 @@ window.FitPreview = (function () {
 
   function renderRerunModels() {
     const t = state.rerunTask;
-    $('#rerunModels').innerHTML = state.models.map((m) => {
-      const used = m.id === t.model_id;
-      const sel = state.rerunModelId === m.id;
-      // 用过的模型仍可选:生成有随机性,同模型再跑可能更好
-      const mark = used ? `<span class="chip chip-mark">${state.rerunIsRetry ? '上次失败' : '上次用的'}</span>` : '';
-      return `
-        <label class="model-card ${sel ? 'selected' : ''}" data-model="${esc(m.id)}">
-          <input type="radio" name="rerunModel" ${sel ? 'checked' : ''}>
-          <div><div class="m-name">${esc(m.name)}</div><div class="m-desc">${esc(m.desc)}</div></div>
-          <div class="m-chips">${mark}<span class="chip">~${m.eta_s}s</span><span class="chip">$${m.cost_usd}</span></div>
-        </label>`;
-    }).join('');
-    $$('#rerunModels .model-card').forEach((c) => c.addEventListener('click', () => {
-      state.rerunModelId = c.dataset.model;
-      const rm = state.models.find((x) => x.id === state.rerunModelId);
-      if (!(rm && rm.resolutions && rm.resolutions.includes(state.rerunResolution))) {
-        state.rerunResolution = (rm && rm.default_res) || null;
-      }
+    // 一个扁平列表:自动 / CV / 各生成模型，选一项即完整决定通道(+模型)
+    const cards = [
+      { k: 'auto', name: '自动(按算法)', desc: '系统按图形自动选 CV 或生成模型', chips: '' },
+      { k: 'cv', name: 'CV 纯算法', desc: '仅适合干净纯色平涂，不耗额度；复杂图会留残留', chips: '<span class="chip">0 credits</span>' },
+      ...state.models.map((m) => ({
+        k: m.id, name: m.name, desc: m.desc,
+        chips: `${m.id === t.model_id ? `<span class="chip chip-mark">${state.rerunIsRetry ? '上次失败' : '上次用的'}</span>` : ''}<span class="chip">~${m.eta_s}s</span><span class="chip">$${m.cost_usd}</span>`,
+      })),
+    ];
+    $('#rerunModels').innerHTML = cards.map((c) => `
+        <label class="model-card ${state.rerunChoice === c.k ? 'selected' : ''}" data-choice="${esc(c.k)}">
+          <input type="radio" name="rerunChoice" ${state.rerunChoice === c.k ? 'checked' : ''}>
+          <div><div class="m-name">${esc(c.name)}</div><div class="m-desc">${esc(c.desc)}</div></div>
+          <div class="m-chips">${c.chips}</div>
+        </label>`).join('');
+    $$('#rerunModels .model-card').forEach((el) => el.addEventListener('click', () => {
+      const changed = state.rerunChoice !== el.dataset.choice;
+      state.rerunChoice = el.dataset.choice;
+      const m = state.models.find((x) => x.id === state.rerunChoice);
+      // 切到某生成模型 → 用该模型自己的默认档(nano2=2K、pro=4K);未换则保留用户选择
+      if (m && changed) state.rerunResolution = m.default_res || (m.resolutions || [])[0] || null;
       renderRerunModels();
     }));
-    renderRerunRes();
-    const m = state.models.find((x) => x.id === state.rerunModelId);
-    $('#rerunCost').textContent = m ? `$${m.cost_usd} · ${m.credits} credits` : '—';
-    $('#rerunConfirm').disabled = !m;
+    renderRerunRes();  // 仅当选中某生成模型时显示分辨率
+    const m = state.models.find((x) => x.id === state.rerunChoice);
+    const mp = m ? ((m.prices && m.prices[state.rerunResolution] != null) ? m.prices[state.rerunResolution] : m.cost_usd) : null;
+    $('#rerunCost').textContent = m ? `$${mp} · ${m.credits} credits`
+      : (state.rerunChoice === 'cv' ? '0 credits · CV 纯算法' : '按算法分流');
+    $('#rerunConfirm').disabled = false;   // 总有默认选中，可直接确认
   }
   // 重跑弹窗的分辨率二级联动，跟随所选模型
   function renderRerunRes() {
     const sel = $('#rerunResSelect'); if (!sel) return;
     const row = $('#rerunResRow');
-    const m = state.models.find((x) => x.id === state.rerunModelId);
+    const m = state.models.find((x) => x.id === state.rerunChoice);
     const ids = (m && m.resolutions) || [];
     if (!ids.length) { sel.innerHTML = ''; if (row) row.hidden = true; return; }
     if (row) row.hidden = false;
@@ -4210,19 +4369,27 @@ window.FitPreview = (function () {
     const meta = (id) => state.resolutions.find((r) => r.id === id) || { id, name: id };
     sel.innerHTML = ids.map((id) => {
       const r = meta(id);
-      return `<option value="${esc(id)}" ${id === state.rerunResolution ? 'selected' : ''}>${esc(r.name)}${r.px ? ` · ~${r.px}px` : ''}${id === (m && m.default_res) ? ' · 默认' : ''}</option>`;
+      const price = m && m.prices ? m.prices[id] : null;
+      return `<option value="${esc(id)}" ${id === state.rerunResolution ? 'selected' : ''}>${esc(r.name)}${r.px ? ` · ~${r.px}px` : ''}${price != null ? ` · $${price}` : ''}${id === (m && m.default_res) ? ' · 默认' : ''}</option>`;
     }).join('');
   }
 
   async function confirmRerun() {
-    const m = state.models.find((x) => x.id === state.rerunModelId);
-    if (!m || !state.rerunTask) return;
-    const srcId = state.rerunTask.id;
-    const res = state.rerunResolution;
+    if (!state.rerunTask) return;
+    const t = state.rerunTask;
+    const c = state.rerunChoice || 'auto';
+    let route, modelId, res, label;
+    if (c === 'auto') { route = 'auto'; modelId = t.model_id; res = t.resolution; label = '自动分流'; }
+    else if (c === 'cv') { route = 'cv'; modelId = t.model_id; res = null; label = 'CV 纯算法'; }
+    else {
+      const m = state.models.find((x) => x.id === c);
+      if (!m) return;
+      route = 'generation'; modelId = m.id; res = state.rerunResolution; label = `${m.name}${res ? ' · ' + res : ''}`;
+    }
     closeMask('#rerunMask');
     try {
-      const task = await API.rerunTask(srcId, m.id, res);
-      toast(`${task.file_name} 已用 ${m.name}${res ? ' · ' + res : ''} 重新提交`);
+      const task = await API.rerunTask(t.id, modelId, res, route);
+      toast(`${task.file_name} 已用 ${label} 重新提交`);
       await refreshTasks();
       refreshStats();
     } catch (err) {

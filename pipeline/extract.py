@@ -633,7 +633,26 @@ def main():
                 print(f"    失败: {e}")
 
 
-def run_extract_one(image_path, output_dir, model_key="pro", image_size=None, qc_retries=None):
+def _boost_cv_resolution(img, target_long=2048, max_scale=4.0):
+    """CV 母版分辨率补足(方案 C:纯 PIL 智能上采样,供 75 DPI 生产线)。
+
+    CV 输出 = 原图 crop 像素,常偏小。此处在母版落盘前把长边补到 target_long
+    (低于才放大、已够大不动;放大倍数封顶 max_scale 防过度注水)。
+    LANCZOS 高质量放大 + alpha 边缘温和收紧(保留 1~2px 抗锯齿,不产生硬拉锯齿);
+    RGB 平涂色块本就好放大,天然支持多色 spot。矢量化(potrace)留待更高 DPI 需求。
+    """
+    w, h = img.size
+    long_side = max(w, h)
+    if long_side >= target_long:
+        return img
+    scale = min(target_long / long_side, max_scale)
+    up = img.convert("RGBA").resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+    r, g, b, a = up.split()
+    lut = [max(0, min(255, round((v - 128) * 1.6 + 128))) for v in range(256)]  # 温和收紧
+    return Image.merge("RGBA", (r, g, b, a.point(lut)))
+
+
+def run_extract_one(image_path, output_dir, model_key="pro", image_size=None, qc_retries=None, route_override=None):
     """进程内单图提取入口（供本地后端/打包 app 调用，不经 subprocess）。
 
     裁剪分类路由 → 生成 →（可选）质检网关+重试 → 转透明母版。
@@ -660,6 +679,11 @@ def run_extract_one(image_path, output_dir, model_key="pro", image_size=None, qc
         (output_dir / f"{stem}__cropped.png").write_bytes(cropped_bytes)
         style, light_ink, bg_label, prompt, params = _classify_and_route(
             client, continuous_prompt, image_path, crop_result, cropped_bytes)
+        # 通道覆盖：用户在创建/重跑时显式选了通道就压过自动路由(route_override=None 时按算法分流)
+        if route_override == "cv":
+            params["classical_route"] = True
+        elif route_override == "generation":
+            params["classical_route"] = False
         (output_dir / f"{stem}__params.json").write_text(
             json.dumps(params, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -669,6 +693,7 @@ def run_extract_one(image_path, output_dir, model_key="pro", image_size=None, qc
             transparent = bg_to_alpha(cropped_img, threshold=CLASSICAL_THRESHOLD,
                                       edge_band=CLASSICAL_EDGE_BAND, choke=CLASSICAL_CHOKE,
                                       punch_islands=punch, hard_edge=True, punch_wide_islands=punch)
+            transparent = _boost_cv_resolution(transparent)   # CV 母版分辨率补足(75 DPI 生产线)
             out = output_dir / f"{stem}__classical_transparent.png"
             transparent.save(out)
             return str(out)

@@ -124,6 +124,7 @@ window.PatchTool = (function () {
     cv.style.width = (W * zoom) + 'px';
     cv.style.height = (H * zoom) + 'px';
     $('ptZoom').textContent = Math.round(zoom * 100) + '%';
+    updateBrushCursor();
   }
   function zoomAt(clientX, clientY, factor) {
     if (!W) return;
@@ -163,11 +164,22 @@ window.PatchTool = (function () {
     // 魔棒参数(容差/只选相连/收边)只在色块擦除/填充时露；橡皮大小只在橡皮时露
     document.querySelectorAll('.patch-bar [data-tool="wand"]').forEach((el) => { el.style.display = isWand(m) ? '' : 'none'; });
     document.querySelectorAll('.patch-bar [data-tool="brush"]').forEach((el) => { el.style.display = m === 'brush' ? '' : 'none'; });
+    updateBrushCursor();
   }
 
   /* ---------- 橡皮:按住拖动涂抹成透明,整段一笔一次撤销 ---------- */
   let painting = false, strokePrev = null, lastBx = 0, lastBy = 0;
   function brushRadius() { return Math.max(1, +$('ptBrushSize').value); }
+  // 橡皮范围指示:跟随光标的圆圈(屏幕直径 = 半径×2×缩放),亮白+深色外圈,深浅底都可见
+  let bcx = 0, bcy = 0;
+  function updateBrushCursor() {
+    const el = $('ptBrushCursor'); if (!el) return;
+    if (mode !== 'brush' || !imgData) { el.style.display = 'none'; return; }
+    const dpx = brushRadius() * 2 * zoom;
+    el.style.width = el.style.height = dpx + 'px';
+    el.style.left = bcx + 'px'; el.style.top = bcy + 'px';
+    el.style.display = 'block';
+  }
   function stampBrush(cx, cy) {                       // 在 (cx,cy) 盖一个实心圆,擦成透明
     const r = brushRadius(), r2 = r * r, d = imgData.data;
     const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
@@ -208,6 +220,38 @@ window.PatchTool = (function () {
   function init() {
     if (inited) return;
     cv = $('ptCanvas'); ctx = cv.getContext('2d', { willReadFrequently: true }); stage = $('ptStage');
+    if (!$('ptBrushCursor')) {   // 橡皮范围圈:亮白描边 + 深色内外圈,深浅底都清晰;不拦鼠标
+      const bc = document.createElement('div');
+      bc.id = 'ptBrushCursor';
+      bc.style.cssText = 'position:fixed;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.55);border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);z-index:9999;';
+      document.body.appendChild(bc);
+    }
+    if (!$('ptRef')) {   // 原图参照:悬浮小窗,可拖动/收起,帮助定位要修补的位置,不挡画布
+      const ref = document.createElement('div');
+      ref.id = 'ptRef';
+      ref.style.cssText = 'position:fixed;top:96px;right:28px;width:230px;z-index:9998;background:#0d1017;border:1px solid #333a48;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55);overflow:hidden;display:none';
+      ref.innerHTML = '<div id="ptRefBar" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12px;color:#cfd6e6;background:#161b26;cursor:move;user-select:none"><span>原图参照</span><span id="ptRefMin" style="cursor:pointer;padding:0 6px">–</span></div><img id="ptRefImg" alt="原图" style="display:block;width:100%;max-height:58vh;object-fit:contain;background:#0d1017">';
+      document.body.appendChild(ref);
+      const pill = document.createElement('button');
+      pill.id = 'ptRefPill'; pill.type = 'button'; pill.textContent = '🖼 原图';
+      pill.style.cssText = 'position:fixed;top:96px;right:28px;z-index:9998;display:none;padding:6px 11px;border-radius:8px;border:1px solid #333a48;background:#161b26;color:#cfd6e6;font-size:12px;cursor:pointer';
+      document.body.appendChild(pill);
+      $('ptRefMin').onclick = () => { ref.style.display = 'none'; pill.style.display = 'block'; };
+      pill.onclick = () => { pill.style.display = 'none'; ref.style.display = 'block'; };
+      let rd = null;   // 拖动
+      $('ptRefBar').addEventListener('pointerdown', (e) => {
+        if (e.target === $('ptRefMin')) return;
+        const r = ref.getBoundingClientRect();
+        rd = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+        try { $('ptRefBar').setPointerCapture(e.pointerId); } catch (x) {}
+        e.preventDefault();
+      });
+      $('ptRefBar').addEventListener('pointermove', (e) => {
+        if (!rd) return;
+        ref.style.left = (e.clientX - rd.dx) + 'px'; ref.style.top = (e.clientY - rd.dy) + 'px'; ref.style.right = 'auto';
+      });
+      $('ptRefBar').addEventListener('pointerup', (e) => { rd = null; try { $('ptRefBar').releasePointerCapture(e.pointerId); } catch (x) {} });
+    }
 
     $('ptErase').onclick = () => setMode('erase');
     $('ptFill').onclick = () => setMode('fill');
@@ -218,8 +262,8 @@ window.PatchTool = (function () {
     tol.oninput = () => { tolNum.value = tol.value; };
     tolNum.oninput = () => { tol.value = tolNum.value; };
     const bsz = $('ptBrushSize'), bszNum = $('ptBrushSizeNum');
-    bsz.oninput = () => { bszNum.value = bsz.value; };
-    bszNum.oninput = () => { bsz.value = bszNum.value; };
+    bsz.oninput = () => { bszNum.value = bsz.value; updateBrushCursor(); };
+    bszNum.oninput = () => { bsz.value = bszNum.value; updateBrushCursor(); };
 
     $('ptUndo').onclick = doUndo;
     $('ptZoomIn').onclick = () => zoomCenter(1.25);
@@ -267,10 +311,10 @@ window.PatchTool = (function () {
       if (panning) { panning = false; cv.style.cursor = spaceDown ? 'grab' : (mode === 'pick' ? 'copy' : 'crosshair'); }
       if (painting) brushEnd();   // 橡皮:收笔合并撤销
     });
-    cv.addEventListener('dblclick', fitZoom);
 
     // 悬停取样显示
     cv.addEventListener('mousemove', (e) => {
+      bcx = e.clientX; bcy = e.clientY; updateBrushCursor();   // 橡皮范围圈跟随
       if (!imgData) return;
       const { x, y } = pointerPx(e);
       if (x < 0 || y < 0 || x >= W || y >= H) { $('ptPos').textContent = '—'; return; }
@@ -280,6 +324,7 @@ window.PatchTool = (function () {
       $('ptSwatch').style.background = transparent ? 'transparent' : rgbHex(d[p], d[p + 1], d[p + 2]);
       $('ptColor').textContent = transparent ? '透明' : rgbHex(d[p], d[p + 1], d[p + 2]);
     });
+    cv.addEventListener('mouseleave', () => { const el = $('ptBrushCursor'); if (el) el.style.display = 'none'; });
 
     // 点击执行
     cv.addEventListener('click', (e) => {
@@ -310,6 +355,11 @@ window.PatchTool = (function () {
     if (!inited) init();
     onExport = opts.onExport || null;
     fileName = opts.fileName || 'result.png';
+    const refEl = $('ptRef'), refPill = $('ptRefPill');   // 原图参照
+    if (refEl) {
+      if (opts.refUrl) { $('ptRefImg').src = opts.refUrl; refEl.style.display = 'block'; if (refPill) refPill.style.display = 'none'; }
+      else { refEl.style.display = 'none'; if (refPill) refPill.style.display = 'none'; }
+    }
     const im = new Image();
     im.crossOrigin = 'anonymous';                 // 允许 getImageData(需同源或带 CORS 头)
     im.onload = () => {
@@ -341,6 +391,7 @@ window.PatchTool = (function () {
   function close(exported) {
     $('ptMask').classList.remove('open');
     imgData = null; W = H = 0; undoStack.length = 0;
+    ['ptRef', 'ptRefPill', 'ptBrushCursor'].forEach((id) => { const el = $(id); if (el) el.style.display = 'none'; });
     if (!exported) onExport = null;
   }
 
