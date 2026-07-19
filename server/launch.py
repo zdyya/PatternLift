@@ -6,11 +6,21 @@
 
 关闭终端窗口（或退出 app）即停止服务。全程本机，不对外暴露。
 """
+import os
 import socket
 import sys
 import threading
 import webbrowser
 from pathlib import Path
+
+# 打包后 urllib/requests 用系统默认 CA 路径，冻结环境里找不到 → 调 Gemini 报
+# CERTIFICATE_VERIFY_FAILED。这里把 SSL 证书指到随包带的 certifi，两个库都认。
+try:
+    import certifi
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+    os.environ.setdefault("REQUESTS_CA_BUNDLE", certifi.where())
+except Exception:
+    pass
 
 HERE = Path(__file__).resolve().parent
 # 冻结后资源根为 PyInstaller 解包目录 sys._MEIPASS；开发态为项目根
