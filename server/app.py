@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -312,13 +313,61 @@ API = "/api/v1"
 LOGIN_USER = os.environ.get("PL_LOGIN_USER", "admin")
 LOGIN_PASS = os.environ.get("PL_LOGIN_PASS", "Power_0")
 SESSION_COOKIE = "pl_session"
-SESSIONS: set[str] = set()
+SESSION_TTL = 7 * 86400            # 会话有效期（秒）
+SESSIONS: dict[str, float] = {}    # token -> 过期时间戳
 _AUTH_PUBLIC = {"/login", API + "/login", "/favicon.ico", "/healthz"}
+
+# 登录限速（按来源 IP，防暴力破解）：窗口内失败达上限即锁定一段时间。
+# 按 IP 而非按账号——账号只有一个共享的，按账号锁会被人恶意锁死、把自己也关外面。
+LOGIN_WINDOW = 300        # 统计窗口（秒）
+LOGIN_MAX_FAILS = 8       # 窗口内允许的失败次数
+LOGIN_LOCK = 300          # 触顶后锁定（秒）
+_login_fails: dict[str, dict] = {}   # ip -> {"ts":[失败时间...], "until":锁定到}
+
+
+def _client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for")   # 反代后取首个（信任度取决于部署前置代理）
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "?"
+
+
+def _login_locked(ip: str) -> float:
+    """返回该 IP 剩余锁定秒数，0 表示未锁。"""
+    rec = _login_fails.get(ip)
+    if not rec:
+        return 0
+    left = rec.get("until", 0) - time.time()
+    return left if left > 0 else 0
+
+
+def _login_fail(ip: str):
+    now = time.time()
+    rec = _login_fails.setdefault(ip, {"ts": [], "until": 0})
+    rec["ts"] = [t for t in rec["ts"] if now - t < LOGIN_WINDOW]
+    rec["ts"].append(now)
+    if len(rec["ts"]) >= LOGIN_MAX_FAILS:
+        rec["until"] = now + LOGIN_LOCK
+        rec["ts"] = []
+
+
+def _prune_sessions():
+    now = time.time()
+    for t in [t for t, e in SESSIONS.items() if e < now]:
+        SESSIONS.pop(t, None)
 
 
 def _authed(request: Request) -> bool:
     tok = request.cookies.get(SESSION_COOKIE)
-    return bool(tok and tok in SESSIONS)
+    if not tok:
+        return False
+    exp = SESSIONS.get(tok)
+    if not exp:
+        return False
+    if exp < time.time():
+        SESSIONS.pop(tok, None)   # 过期即清
+        return False
+    return True
 
 
 @app.middleware("http")
@@ -333,16 +382,28 @@ async def _auth_gate(request: Request, call_next):
 
 
 @app.post(API + "/login")
-async def login(body: dict = Body(default={})):
+async def login(request: Request, body: dict = Body(default={})):
+    if not LOGIN_USER or not LOGIN_PASS:   # 空账密防呆：未配置则一律拒绝
+        return JSONResponse({"message": "服务未配置登录账密，请联系管理员"}, status_code=503)
+    ip = _client_ip(request)
+    wait = _login_locked(ip)
+    if wait > 0:
+        return JSONResponse({"message": f"尝试过于频繁，请 {int(wait) + 1} 秒后再试"}, status_code=429)
     acct = (body.get("account") or "").strip()
     pw = body.get("password") or ""
-    if acct == LOGIN_USER and pw == LOGIN_PASS:
+    # 常数时间比较，避免时间侧信道；两项都算完再与，不短路泄露"账号是否命中"
+    a_ok = secrets.compare_digest(acct.encode("utf-8"), LOGIN_USER.encode("utf-8"))
+    p_ok = secrets.compare_digest(pw.encode("utf-8"), LOGIN_PASS.encode("utf-8"))
+    if a_ok and p_ok:
+        _login_fails.pop(ip, None)   # 成功即清该 IP 失败记录
         tok = secrets.token_urlsafe(24)
-        SESSIONS.add(tok)
+        SESSIONS[tok] = time.time() + SESSION_TTL
+        _prune_sessions()
         resp = JSONResponse({"ok": True})
         resp.set_cookie(SESSION_COOKIE, tok, httponly=True, samesite="lax",
-                        max_age=7 * 86400, path="/")
+                        max_age=SESSION_TTL, path="/")
         return resp
+    _login_fail(ip)
     return JSONResponse({"message": "账号或密码错误"}, status_code=401)
 
 
@@ -356,7 +417,7 @@ def me():
 def logout(request: Request):
     tok = request.cookies.get(SESSION_COOKIE)
     if tok:
-        SESSIONS.discard(tok)
+        SESSIONS.pop(tok, None)
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(SESSION_COOKIE, path="/")
     return resp
