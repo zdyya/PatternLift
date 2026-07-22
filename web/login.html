@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternLift · 登录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M18 24c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v10L34 46H24c-3.3 0-6-2.7-6-6V24Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0c13; --bg-2:#0e1119; --ink:#eef1f7; --muted:#9aa3b5; --faint:#5d6577;
+    --violet:#8b5cf6; --blue:#5e7cf0; --cyan:#22d3ee; --line:rgba(255,255,255,.09);
+    --grad:linear-gradient(135deg,#8b5cf6 0%,#5e7cf0 50%,#22d3ee 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--ink);display:flex;overflow:hidden;}
+
+  /* 光标跟随光晕 */
+  #glow{position:fixed;width:460px;height:460px;border-radius:50%;left:0;top:0;pointer-events:none;z-index:5;
+        transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:0;transition:opacity .4s;
+        background:radial-gradient(circle,rgba(139,92,246,.22),rgba(34,211,238,.10) 40%,transparent 68%);}
+
+  /* ============ 左半屏：动效展示 ============ */
+  .stage{flex:1.15;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:64px 5.5vw;}
+  .dots{position:absolute;inset:0;z-index:1;pointer-events:none;}
+  .blobs{position:absolute;inset:0;z-index:0;transition:transform .25s ease-out;will-change:transform;}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.6;mix-blend-mode:screen;}
+  .b1{width:520px;height:520px;background:#8b5cf6;top:-120px;left:-80px;animation:drift1 14s ease-in-out infinite;}
+  .b2{width:460px;height:460px;background:#22d3ee;bottom:-140px;left:18%;animation:drift2 17s ease-in-out infinite;}
+  .b3{width:420px;height:420px;background:#5e7cf0;top:24%;right:-120px;animation:drift3 20s ease-in-out infinite;}
+  @keyframes drift1{50%{transform:translate(90px,70px) scale(1.14);}}
+  @keyframes drift2{50%{transform:translate(-70px,-60px) scale(1.1);}}
+  @keyframes drift3{50%{transform:translate(-80px,50px) scale(1.16);}}
+  .grid{position:absolute;inset:0;z-index:1;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(120% 90% at 30% 40%,#000 30%,transparent 75%);}
+  .stage-in{position:relative;z-index:2;max-width:560px;}
+  .headline{font-size:44px;font-weight:800;line-height:1.18;letter-spacing:.5px;}
+  .headline .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lede{margin-top:16px;color:var(--muted);font-size:16px;line-height:1.7;max-width:440px;}
+
+  .tilt{margin-top:38px;max-width:440px;transition:transform .18s ease-out;will-change:transform;}
+  .card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:20px;
+        backdrop-filter:blur(14px);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);animation:floatc 7s ease-in-out infinite;}
+  @keyframes floatc{50%{transform:translateY(-10px);}}
+  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .card-top b{font-size:14px;}
+  .pill{font-size:11px;color:#c7b6ff;background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.3);padding:4px 10px;border-radius:999px;}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:8px;}
+  .tick{width:30px;height:30px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex:0 0 auto;box-shadow:0 6px 16px -6px rgba(139,92,246,.7);}
+  .row .n{flex:1;min-width:0;} .row .n .f{font-size:13px;font-weight:600;} .row .n .s{font-size:11px;color:var(--faint);margin-top:2px;}
+  .row .pct{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#a9b6ff;}
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden;}
+  .bar>i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;animation:grow 2.6s .3s ease-out forwards;}
+  @keyframes grow{to{width:91%;}}
+  .cap{text-align:right;font-size:11px;color:var(--faint);margin-top:6px;}
+
+  /* ============ 右半屏：登录 ============ */
+  .auth{flex:.85;background:var(--bg-2);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px;position:relative;z-index:2;}
+  .box{width:340px;}
+  .mark{width:52px;height:52px;border-radius:15px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px -10px rgba(139,92,246,.7);}
+  .mark svg{width:30px;height:30px;}
+  .brand{font-size:19px;font-weight:800;margin-top:16px;letter-spacing:.3px;}
+  .welcome{font-size:26px;font-weight:800;margin-top:22px;}
+  .tip{color:var(--muted);font-size:13.5px;margin-top:8px;}
+  .form{margin-top:28px;display:flex;flex-direction:column;gap:15px;}
+  label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px;}
+  .inp{display:flex;align-items:center;gap:10px;background:#131722;border:1px solid #232a3a;border-radius:11px;padding:0 13px;height:46px;transition:border-color .15s,box-shadow .15s;}
+  .inp:focus-within{border-color:#3a3f66;box-shadow:0 0 0 3px rgba(139,92,246,.16);}
+  .inp input{flex:1;background:transparent;border:0;outline:0;color:var(--ink);font-size:14px;}
+  .inp input::placeholder{color:var(--faint);}
+  .inp .ic{color:var(--faint);font-size:15px;} .eye{cursor:pointer;color:var(--faint);font-size:16px;}
+  .btn{margin-top:8px;height:48px;border:0;border-radius:11px;cursor:pointer;background:var(--grad);color:#fff;font-size:15px;font-weight:700;letter-spacing:3px;position:relative;overflow:hidden;box-shadow:0 14px 30px -12px rgba(139,92,246,.8);transition:transform .12s,box-shadow .2s;}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 20px 40px -12px rgba(139,92,246,.95);}
+  .btn:active{transform:translateY(0);}
+  .btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:sheen 3.2s ease-in-out infinite;}
+  @keyframes sheen{0%,60%{left:-60%;}100%{left:130%;}}
+  .hint{text-align:center;color:var(--faint);font-size:11.5px;margin-top:20px;line-height:1.6;}
+  .err{color:#f87171;font-size:12px;text-align:center;min-height:15px;margin-top:-2px;}
+  .shake{animation:shake .3s;} @keyframes shake{25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+
+  @media(max-width:860px){.stage{display:none;}.auth{flex:1;border-left:0;}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style></head>
+<body>
+  <div id="glow"></div>
+
+  <section class="stage">
+    <div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <canvas class="dots"></canvas>
+    <div class="grid"></div>
+    <div class="stage-in">
+      <div class="headline">智能<span class="g">印花提取</span><br/>批量出稿 <span class="g">一键成图</span></div>
+      <div class="lede">AI 驱动的图案提取、批量抠图与套图生成，从模特图到透明底母版一步到位，团队协同快速上架。</div>
+      <div class="tilt"><div class="card">
+        <div class="card-top"><b>批量处理任务</b><span class="pill">进行中</span></div>
+        <div class="row"><div class="tick">✓</div><div class="n"><div class="f">tshirt_hero.png</div><div class="s">智能抠图</div></div><div class="pct">100%</div></div>
+        <div class="row"><div class="tick">✓</div><div class="n"><div class="f">pattern_v2.jpg</div><div class="s">印花提取</div></div><div class="pct">100%</div></div>
+        <div class="row"><div class="tick">✓</div><div class="n"><div class="f">hoodie_black.png</div><div class="s">套图生成</div></div><div class="pct">72%</div></div>
+        <div class="bar"><i></i></div>
+        <div class="cap">91% 完成</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="auth">
+    <div class="box">
+      <div class="mark"><svg viewBox="0 0 64 64"><path d="M18 24c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v10L34 46H24c-3.3 0-6-2.7-6-6V24Z" fill="#fff"/><path d="M45 35 35 45v-6c0-2.2 1.8-4 4-4h6Z" fill="#fff" opacity=".6"/></svg></div>
+      <div class="brand">PatternLift</div>
+      <div class="welcome">欢迎回来</div>
+      <div class="tip">登录后进入印花提取工作台</div>
+      <div class="form">
+        <div><label>账号</label><div class="inp"><span class="ic">&#128100;</span><input id="acct" placeholder="请输入账号" autocomplete="username"></div></div>
+        <div><label>密码</label><div class="inp"><span class="ic">&#128274;</span><input id="pw" type="password" placeholder="请输入密码" autocomplete="current-password"><span class="eye" onclick="var p=document.getElementById('pw');p.type=p.type==='password'?'text':'password';">&#128065;</span></div></div>
+        <div id="err" class="err"></div>
+        <button class="btn" id="loginBtn">登 录</button>
+      </div>
+      <div class="hint">账号密码由管理员统一分配<br/>如无法登录请联系管理员</div>
+    </div>
+  </section>
+
+<script>
+  // 光标跟随光晕
+  const glow=document.getElementById('glow');
+  const blobs=document.querySelector('.blobs');
+  const tilt=document.querySelector('.tilt');
+  const stage=document.querySelector('.stage');
+  window.addEventListener('mousemove',e=>{
+    glow.style.left=e.clientX+'px'; glow.style.top=e.clientY+'px'; glow.style.opacity=1;
+    const x=e.clientX/window.innerWidth-.5, y=e.clientY/window.innerHeight-.5;
+    blobs.style.transform='translate('+(x*46)+'px,'+(y*46)+'px)';   // 光晕视差
+  });
+  window.addEventListener('mouseleave',()=>glow.style.opacity=0);
+  // 展示卡随鼠标 3D 倾斜
+  stage.addEventListener('mousemove',e=>{
+    const r=tilt.getBoundingClientRect();
+    const px=(e.clientX-(r.left+r.width/2))/r.width, py=(e.clientY-(r.top+r.height/2))/r.height;
+    tilt.style.transform='perspective(900px) rotateY('+(px*9)+'deg) rotateX('+(-py*9)+'deg)';
+  });
+  stage.addEventListener('mouseleave',()=>tilt.style.transform='perspective(900px)');
+  // 左侧上浮粒子
+  const cv=document.querySelector('.dots'), ctx=cv.getContext('2d');
+  function size(){cv.width=cv.offsetWidth;cv.height=cv.offsetHeight;}
+  size(); window.addEventListener('resize',size);
+  const pts=Array.from({length:48},()=>({x:Math.random(),y:Math.random(),vy:.0004+Math.random()*.0011,r:Math.random()*1.6+.5,a:Math.random()*.35+.15}));
+  (function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of pts){ p.y-=p.vy; if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+      ctx.beginPath(); ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,6.29);
+      ctx.fillStyle='rgba(180,200,255,'+p.a+')'; ctx.fill(); }
+    requestAnimationFrame(tick);
+  })();
+
+  // 登录：账密校验 → 拿到会话 Cookie → 进工作台
+  const err=document.getElementById('err'), box=document.querySelector('.box');
+  async function doLogin(){
+    const account=document.getElementById('acct').value.trim();
+    const password=document.getElementById('pw').value;
+    err.textContent='';
+    if(!account||!password){ err.textContent='请输入账号和密码'; return; }
+    try{
+      const r=await fetch('/api/v1/login',{method:'POST',headers:{'Content-Type':'application/json'},
+        credentials:'include',body:JSON.stringify({account,password})});
+      if(r.ok){ location.href='/'; return; }
+      const d=await r.json().catch(()=>({}));
+      err.textContent=d.message||'账号或密码错误';
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    }catch(e){ err.textContent='网络错误，请重试'; }
+  }
+  document.getElementById('loginBtn').addEventListener('click',doLogin);
+  document.querySelectorAll('.form input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+</script>
+</body></html>

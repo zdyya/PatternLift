@@ -40,6 +40,9 @@ const RealAPI = {
       body: opts.body && !(opts.body instanceof FormData) ? JSON.stringify(opts.body) : opts.body,
     });
     if (!resp.ok) {
+      if (resp.status === 401 && typeof location !== 'undefined' && location.pathname !== '/login') {
+        location.href = '/login';   // 未登录/会话过期，回登录页
+      }
       const err = await resp.json().catch(() => ({}));
       throw new Error(err.message || `请求失败(${resp.status})`);
     }

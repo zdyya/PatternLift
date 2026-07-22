@@ -166,9 +166,8 @@
       closePanels();
     }));
     $('#logoutBtn').addEventListener('click', async () => {
-      await API.logout();
-      toast('已退出登录');
-      closePanels();
+      try { await API.logout(); } catch (e) {}
+      location.href = '/login';   // 清会话后回登录页
     });
 
     document.addEventListener('click', (e) => {

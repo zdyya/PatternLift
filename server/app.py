@@ -18,6 +18,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -28,8 +29,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body
-from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Body, Request
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 # ---------- 路径 ----------
@@ -305,15 +306,66 @@ app = FastAPI(title=f"PatternLift 本地后端 {APP_VERSION}")
 API = "/api/v1"
 
 
+# ---------- 登录鉴权（固定账密 + 会话 Cookie）----------
+# 账密默认 admin / Power_0，可用环境变量 PL_LOGIN_USER / PL_LOGIN_PASS 覆盖；
+# 会话存内存，服务重启后需重新登录（本地/单机场景够用）。
+LOGIN_USER = os.environ.get("PL_LOGIN_USER", "admin")
+LOGIN_PASS = os.environ.get("PL_LOGIN_PASS", "Power_0")
+SESSION_COOKIE = "pl_session"
+SESSIONS: set[str] = set()
+_AUTH_PUBLIC = {"/login", API + "/login", "/favicon.ico", "/healthz"}
+
+
+def _authed(request: Request) -> bool:
+    tok = request.cookies.get(SESSION_COOKIE)
+    return bool(tok and tok in SESSIONS)
+
+
+@app.middleware("http")
+async def _auth_gate(request: Request, call_next):
+    path = request.url.path
+    if path in _AUTH_PUBLIC or _authed(request):
+        return await call_next(request)
+    # 接口/产物：返回 401 让前端跳登录；页面：直接 302 到登录页
+    if path.startswith(API) or path.startswith("/files"):
+        return JSONResponse({"message": "未登录或登录已过期"}, status_code=401)
+    return RedirectResponse("/login", status_code=302)
+
+
+@app.post(API + "/login")
+async def login(body: dict = Body(default={})):
+    acct = (body.get("account") or "").strip()
+    pw = body.get("password") or ""
+    if acct == LOGIN_USER and pw == LOGIN_PASS:
+        tok = secrets.token_urlsafe(24)
+        SESSIONS.add(tok)
+        resp = JSONResponse({"ok": True})
+        resp.set_cookie(SESSION_COOKIE, tok, httponly=True, samesite="lax",
+                        max_age=7 * 86400, path="/")
+        return resp
+    return JSONResponse({"message": "账号或密码错误"}, status_code=401)
+
+
 @app.get(API + "/me")
 def me():
-    return {"name": "Yiming", "email": "zhangyiming@best-short.com",
-            "initials": "YM", "plan": "内部本地版", "version": APP_VERSION}
+    return {"name": LOGIN_USER, "email": "", "initials": LOGIN_USER[:2].upper(),
+            "plan": "内部版", "version": APP_VERSION}
 
 
 @app.post(API + "/logout")
-def logout():
-    return {"ok": True}
+def logout(request: Request):
+    tok = request.cookies.get(SESSION_COOKIE)
+    if tok:
+        SESSIONS.discard(tok)
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(SESSION_COOKIE, path="/")
+    return resp
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_page():
+    return HTMLResponse((WEB_DIR / "login.html").read_text("utf-8"),
+                        headers={"Cache-Control": "no-store"})
 
 
 @app.get(API + "/models")
