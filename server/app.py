@@ -300,7 +300,7 @@ def _fake_extract(staged: Path, out_dir: Path, stem: str, model_key: str):
 
 
 # ---------- FastAPI ----------
-APP_VERSION = "v0.0.2alpha"
+APP_VERSION = "v0.0.3alpha"
 app = FastAPI(title=f"PatternLift 本地后端 {APP_VERSION}")
 API = "/api/v1"
 
