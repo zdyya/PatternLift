@@ -326,9 +326,9 @@ _login_fails: dict[str, dict] = {}   # ip -> {"ts":[失败时间...], "until":�
 
 
 def _client_ip(request: Request) -> str:
-    xff = request.headers.get("x-forwarded-for")   # 反代后取首个（信任度取决于部署前置代理）
-    if xff:
-        return xff.split(",")[0].strip()
+    # 取最终来源 IP 用于限速。是否根据 X-Forwarded-For 改写 client 交给启动层的 uvicorn
+    # proxy_headers 决定：本地/直连默认关闭（不信任 XFF，防伪造绕过限速）；部署在可信反代后
+    # 由 PL_TRUST_XFF=1 打开并限定可信代理 IP。这里只取 uvicorn 定好的最终 client。
     return request.client.host if request.client else "?"
 
 

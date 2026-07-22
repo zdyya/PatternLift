@@ -51,7 +51,14 @@ def main():
     url = f"http://127.0.0.1:{port}"
     threading.Timer(1.5, lambda: webbrowser.open(url)).start()
     print(f"PatternLift {APP_VERSION} 本地版已启动：{url}\n关闭此窗口即退出。")
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+    # 默认不信任 X-Forwarded-For（防伪造该头绕过登录限速）；部署在可信反代后再置
+    # PL_TRUST_XFF=1，并用 PL_FORWARDED_IPS 限定可信代理 IP（默认 * 表示全信任，仅当
+    # 反代会剥离客户端自带 XFF 时才可用 *）。
+    if os.environ.get("PL_TRUST_XFF") == "1":
+        kw = {"proxy_headers": True, "forwarded_allow_ips": os.environ.get("PL_FORWARDED_IPS", "*")}
+    else:
+        kw = {"proxy_headers": False}
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", **kw)
 
 
 if __name__ == "__main__":
