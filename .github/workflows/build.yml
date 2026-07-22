@@ -18,27 +18,51 @@ jobs:
       fail-fast: false   # 一个架构挂了，另一个照常出包
       matrix:
         include:
-          - runner: macos-14   # Apple Silicon（arm64）→ 产出 mac-m 包
+          - runner: macos-14   # Apple Silicon（arm64）→ 产出 mac-m 包，原生打包
             arch: arm64
-          - runner: macos-13   # Intel（x86_64）→ 产出 mac-intel 包
-            arch: intel        # 注：GitHub 在逐步退役 Intel runner，若 macos-13 下线，
-                               # 需改为在 arm 上用 Rosetta 交叉编译（见 server/PACKAGING.md）
+          - runner: macos-14   # Intel（x86_64）包也在这个 arm64 runner 上打，借 Rosetta 交叉
+            arch: intel        # 编译——macos-13(Intel) hosted runner 已经排不到（实测两次
+                               # workflow_dispatch 都卡在 queued 几分钟没分配到 runner，最后
+                               # 手动取消），GitHub 已事实上退役这档 runner。改法跟本机手动
+                               # 打包流程一致（见 server/PACKAGING.md「打 Intel 包」一节）。
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: 装 Rosetta（仅 intel 矩阵需要，macos-14 runner 默认不带）
+        if: matrix.arch == 'intel'
+        run: softwareupdate --install-rosetta --agree-to-license
+
       - uses: actions/setup-python@v5
+        if: matrix.arch == 'arm64'
         with:
           python-version: '3.12'
 
-      - name: 安装依赖
+      - name: 装依赖（arm64，原生）
+        if: matrix.arch == 'arm64'
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller fastapi "uvicorn[standard]" python-multipart \
                       pillow google-genai numpy scipy
 
-      - name: 打包
-        run: bash server/build_pkg.sh   # 内部按 runner 架构自动定 mac-m / mac-intel 与版本号
+      - name: 建 x86_64 venv 并装依赖（intel，借 Rosetta）
+        if: matrix.arch == 'intel'
+        run: |
+          arch -x86_64 /usr/bin/python3 -m venv /tmp/pl-x86
+          arch -x86_64 /tmp/pl-x86/bin/pip install --upgrade pip
+          arch -x86_64 /tmp/pl-x86/bin/pip install pyinstaller fastapi "uvicorn[standard]" \
+            python-multipart pillow numpy scipy google-genai requests \
+            "cryptography==42.0.8"
+          # 钉 cryptography==42.0.8：新版在 Rosetta 下 dlopen 报 _BIO_ADDR_free 找不到，
+          # 是本机打包时已踩过的坑（见 server/PACKAGING.md）。
+
+      - name: 打包（arm64，原生）
+        if: matrix.arch == 'arm64'
+        run: bash server/build_pkg.sh
+
+      - name: 打包（intel，Rosetta 交叉编译）
+        if: matrix.arch == 'intel'
+        run: arch -x86_64 env PY=/tmp/pl-x86/bin/python bash server/build_pkg.sh
 
       - name: 上传 artifact
         uses: actions/upload-artifact@v4

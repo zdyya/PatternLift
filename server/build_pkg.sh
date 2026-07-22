@@ -26,18 +26,28 @@ echo "==> 用解释器 ${PY}（${ARCH} → ${LABEL}，版本 ${VER}）打包 ${N
 
 rm -rf "build/${OUT}" "dist/${OUT}"
 
+# pipeline/ 目录里混着 outputs/（运行时产物，开发过程中积累的真实测试图，.gitignore
+# 排除但硬盘上仍有~150MB）和 sheet_assets/（另一批~95MB的开发期素材，同样gitignore
+# 排除）——直接 --add-data "pipeline:pipeline" 会把整个目录树原样拷进包，不看
+# .gitignore，这两个从没打算随包分发的目录就混进去了，实测占了包体积快一半。
+# 改成只拷贝 pipeline/ 顶层的 .py 源码到一个干净的临时目录再打包，规避这个问题。
+PIPELINE_STAGE="$(mktemp -d)/pipeline"
+mkdir -p "${PIPELINE_STAGE}"
+cp pipeline/*.py "${PIPELINE_STAGE}/"
+trap 'rm -rf "$(dirname "${PIPELINE_STAGE}")"' EXIT
+
 "${PY}" -m PyInstaller --noconfirm --clean \
   --name "${OUT}" \
   --distpath dist --workpath "build" \
   --add-data "web:web" \
-  --add-data "pipeline:pipeline" \
+  --add-data "${PIPELINE_STAGE}:pipeline" \
   --add-data "docs/prompt-印花提取.md:docs" \
   --hidden-import extract --hidden-import transparency --hidden-import qc \
   --hidden-import checkerboard_preview --hidden-import wavespeed_client \
   --hidden-import cost_ledger --hidden-import pricing --hidden-import rematte \
   --hidden-import multipart \
   --collect-all google.genai --collect-all PIL --collect-all numpy \
-  --collect-all scipy \
+  --collect-all scipy.ndimage \
   server/launch.py
 
 # onedir 产物目录名 = OUT；内部可执行文件重命名回 PatternLift，分发更直观
