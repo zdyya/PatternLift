@@ -1,0 +1,15 @@
+.git
+.gitignore
+build/
+dist/
+*.spec
+eval/
+docs/
+tools/
+**/__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+pipeline/outputs/
+web/samples/

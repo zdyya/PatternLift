@@ -1,0 +1,16 @@
+# 服务端完整依赖（容器构建与 CI 单测都读这份）
+# server/requirements.txt 只列后端框架，pipeline 依赖原先靠本机环境，
+# 上容器后必须一并声明，否则镜像里 import numpy/scipy/genai 直接崩。
+
+# --- 后端框架 ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+
+# --- pipeline 依赖 ---
+pillow>=10.0
+numpy>=1.26
+scipy>=1.11
+requests>=2.31
+google-genai>=1.0
+certifi

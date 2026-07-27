@@ -1,0 +1,5 @@
+include:
+  # https://gitlab.shoplazza.site/common/gitlab-ci-config
+  - project: common/gitlab-ci-config
+    file: /${CI_PROJECT_NAME}.yml
+    ref: 'master'

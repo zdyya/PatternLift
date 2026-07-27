@@ -1,0 +1,66 @@
+# pod_design_platform（PatternLift 印花提取）K8s 配置
+# 与 Dockerfile 配套：单服务 HTTP，健康检查 /healthz，端口 8799
+# 需通过 Secret/ConfigMap 注入：GEMINI_API_KEY、PL_LOGIN_USER、PL_LOGIN_PASS
+# 缺任一变量或密码仍为本机版默认值，服务会拒绝启动（见 server/serve.py）
+#
+# 命名说明：GitLab 项目名是 pod_design_platform，但 K8s 资源名不允许下划线，
+# 故服务名用 pod-design-platform-web。中央 CI 仓库那份配置仍须叫
+# pod_design_platform.yml（按 CI_PROJECT_NAME 取文件）。
+#
+# 待运维确认：
+#   1. /data 需挂持久卷，否则任务库和产物随 Pod 重启丢失；副本数须为 1
+#   2. 未配 nodeSelector/tolerations——本项目没有专属节点池，跑在公共池上
+#   3. 域名沿用"项目名即域名"的惯例，偏长，可换短的
+
+gatewayResources: &gatewayResources
+  defaultResources:
+    requests:
+      cpu: 2000m
+      memory: 4000Mi
+    limits:
+      cpu: 2000m
+      memory: 4000Mi
+  productionResources:
+    requests:
+      cpu: 4000m
+      memory: 8000Mi
+    limits:
+      cpu: 4000m
+      memory: 8000Mi
+
+deployments:
+  - name: pod-design-platform-web
+    abTestingSupported: false
+    containers:
+      - name: pod-design-platform-web
+        command:
+          - python
+        args:
+          - server/serve.py
+        healthcheck:
+          type: httpGet
+          checkPort: 8799
+          checkPath: /healthz
+        <<: *gatewayResources
+    service:
+      name: pod-design-platform-web
+      ports:
+        - name: http
+          protocol: TCP
+          port: 8799
+      routes:
+        - name: pod-design-platform-web
+          type: external
+          servicePort: 8799
+          hosts:
+            - namespace: staging
+              cluster: develop
+              host: pod-design-platform.dev.shoplazza.com
+            - namespace: staging
+              cluster: staging
+              host: pod-design-platform.stg.shoplazza.com
+            - namespace: production
+              cluster: production
+              host: pod-design-platform.shoplazza.com
+          paths:
+            - /

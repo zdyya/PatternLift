@@ -684,6 +684,12 @@ def serve_output(tid: str, name: str):
     return FileResponse(p)
 
 
+# ---------- 存活探针（免鉴权，见 _AUTH_PUBLIC）----------
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok", "version": APP_VERSION}
+
+
 # ---------- 前端静态托管（注入 PL_USE_MOCK=false 切到真接口）----------
 @app.get("/", response_class=HTMLResponse)
 def index():
