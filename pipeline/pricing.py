@@ -4,11 +4,13 @@
 价格来源：ai.google.dev/gemini-api/docs/pricing（2026-07 查证）。
 - gemini-3.1-flash-image（nano2）/ gemini-3-pro-image（pro）：生成端按分辨率档位
   固定单价（每张图），不是按token算，官方公开就是这个口径。
-- gemini-2.5-flash（bbox定位/风格分类/QC质检三处都用这个模型）：按输入/输出
+- gemini-3.6-flash（bbox定位/风格分类/QC质检三处都用这个模型）：按输入/输出
   token 计费。图片输入token数官方按768px正方形tile切块估算(每tile约258token)，
   这里用这个公开近似公式估算，不是Google内部精确值——同一张图实际token数可能
   因内部tile切法有±20%左右误差，这里的成本是"数量级正确"的估算，不是可对账的
   精确账单。
+  注：原用 gemini-2.5-flash（$0.30/$2.50），2026-07 因其对新项目下线改钉 3.6-flash
+  （$1.50/$7.50），单价随之上调——flash 三处每张图成本约从 0.6 分升到 3 分。
 """
 import math
 
@@ -17,8 +19,9 @@ IMAGE_GEN_PRICE_USD = {
     "pro": {"1K": 0.134, "2K": 0.134, "4K": 0.24},  # pro 的 1K 与 2K 同价（官方口径）
 }
 
-FLASH_INPUT_PER_TOKEN_USD = 0.30 / 1_000_000
-FLASH_OUTPUT_PER_TOKEN_USD = 2.50 / 1_000_000
+# gemini-3.6-flash 官方价（ai.google.dev/gemini-api/docs/pricing，2026-07 查证）
+FLASH_INPUT_PER_TOKEN_USD = 1.50 / 1_000_000
+FLASH_OUTPUT_PER_TOKEN_USD = 7.50 / 1_000_000
 
 IMAGE_TILE_PX = 768
 TOKENS_PER_TILE = 258

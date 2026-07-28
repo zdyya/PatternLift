@@ -583,7 +583,7 @@
     let row = `
       <div class="trow ${t.status === 'processing' ? 'shimmer' : ''} ${t.status === 'done' ? 'clickable' : ''}" data-row="${esc(t.id)}">
         ${thumb}
-        <div><div class="tname">${esc(t.file_name)}</div><div class="tid">${esc(t.id)}${srcChip(t.source)}${qcChip(t)}${t.rerun_of ? '<span class="src-chip src-rerun">重跑</span>' : ''}${t.retried_by ? '<span class="src-chip src-retried">已重试</span>' : ''}</div>${t.error ? `<div class="terr">${esc(t.error)}</div>` : ''}</div>
+        <div><div class="tname">${esc(t.file_name)}</div><div class="tid">${esc(t.id)}${srcChip(t.source)}${qcChip(t)}${t.rerun_of ? '<span class="src-chip src-rerun">重跑</span>' : ''}${t.retried_by ? '<span class="src-chip src-retried">已重试</span>' : ''}</div>${t.error ? `<div class="terr">${esc(t.error)}</div>` : ''}${t.warning ? `<div class="twarn">⚠ ${esc(t.warning)}</div>` : ''}</div>
         <div class="tmodel">${t.route === 'cv' ? 'CV 纯算法' : esc(t.model_name)}${t.route !== 'cv' && t.resolution ? `<span class="tres">${esc(t.resolution)}</span>` : ''}</div>
         <div>${pillFor(t.status)}${prog}</div>
         <div class="ttime">${esc(t.submitted_at)}</div>

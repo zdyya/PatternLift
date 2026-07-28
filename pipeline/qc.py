@@ -12,13 +12,14 @@ import io
 import json
 import re
 import urllib.request
+import urllib.error
 
 from PIL import Image
 
 import cost_ledger
 import pricing
 
-QC_MODEL = "gemini-2.5-flash"
+QC_MODEL = "gemini-3.6-flash"  # 同 extract.BBOX_MODEL：2.5-flash 已下线，钉 GA 3.6-flash
 GEMINI_REST_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 QC_PROMPT = """第一张图是原始服装照片裁剪出的印花区域（参考"本来长什么样"，可能带衣物褶皱/
@@ -71,8 +72,14 @@ def _vlm_qc_once(api_key: str, original_bytes: bytes, preview_bytes: bytes) -> d
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST"
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        # 同 extract_one：读出真实错误体再抛，别只剩状态码（质检失败按通过处理不阻断出图，
+        # 但日志里要能看到到底是 key/额度/模型问题）。
+        detail = e.read().decode("utf-8", "replace")[:500]
+        raise RuntimeError(f"质检接口报错 HTTP {e.code}：{detail}") from None
     # 拿到响应就已经真实计费，不管后面JSON能不能解析成功，所以记账放在解析之前。
     with Image.open(io.BytesIO(original_bytes)) as _im1, Image.open(io.BytesIO(preview_bytes)) as _im2:
         _sizes = [_im1.size, _im2.size]

@@ -252,6 +252,16 @@ def _run_pipeline(task_id: str):
         except Exception:
             pass
 
+        # 透传"静默降级"原因到 UI：定位/分类失败时 pipeline 不硬失败（仍出图兜底），
+        # 但把原因（params.json 里的 bbox_error / 分类错误）显式挂到任务上，避免出现
+        # "结果是整件衣服却不知道为什么"。用户明确要求报错可见、能直接看到问题所在。
+        warns = []
+        if pjson.get("bbox_error"):
+            warns.append(f"定位失败，已用整图提取(效果可能打折)：{pjson['bbox_error']}")
+        if pjson.get("分类错误"):
+            warns.append(f"风格分类失败，按默认(continuous/非浅色)处理：{pjson['分类错误']}")
+        warning = "；".join(warns)
+
         dur = round((datetime.now() - t0).total_seconds(), 1)
         real_cost = _real_cost_usd(out_dir, stem)
         with _lock:
@@ -260,7 +270,7 @@ def _run_pipeline(task_id: str):
                 return
             t.update(status="done", qc="pending", progress=1.0, stage="完成",
                      completed_at=_now(), duration_s=dur,
-                     width=w, height=h,
+                     width=w, height=h, warning=warning,
                      result_url=f"/files/{task_id}/{result.name}",
                      thumb_url=f"/files/{task_id}/{(preview if preview.exists() else result).name}",
                      # cost_usd 原来是建任务时按模型挂的固定估价（不分辨率、不算QC/重试），
@@ -302,7 +312,7 @@ def _fake_extract(staged: Path, out_dir: Path, stem: str, model_key: str):
 
 
 # ---------- FastAPI ----------
-APP_VERSION = "v0.0.5alpha"
+APP_VERSION = "v0.0.6alpha"
 app = FastAPI(title=f"PatternLift 本地后端 {APP_VERSION}")
 API = "/api/v1"
 

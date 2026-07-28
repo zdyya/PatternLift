@@ -14,6 +14,7 @@ import re
 import sys
 import time
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 from google import genai
@@ -50,7 +51,12 @@ MODELS = {
 }
 MODEL_ID_TO_KEY = {v: k for k, v in MODELS.items()}
 
-BBOX_MODEL = "gemini-2.5-flash"
+# gemini-2.5-flash 已软下线（对新项目 generateContent 报 404 "no longer available to
+# new users"，硬下架日 2026-10-16），换成官方钦点替代 gemini-3.6-flash：2026-07-21 转
+# 正式版(GA)、比 3.5-flash 更省 token 且更便宜、且是无 -preview 后缀的稳定版。钉具体
+# GA 版而非 -latest 别名，是为了让行为/价格锁死可复现（成本估算见 pricing.py）。定位/
+# 分类/质检三处共用；升级只需改这一处 + qc.QC_MODEL，并同步 pricing.py 单价。
+BBOX_MODEL = "gemini-3.6-flash"
 BBOX_PROMPT = """这是一张服装照片（可能是平铺图或模特试穿图）。请完成两件事：
 
 1. box_2d：找出照片中衣服正面的印花/图案所在的矩形区域——
@@ -266,34 +272,6 @@ def detect_bbox(client, image_path: Path) -> dict:
     return {"box_2d": result["box_2d"], "elements": result.get("elements", [])}
 
 
-TRANSCRIBE_PROMPT = """逐行列出这张图里能看清的成行文字，从上到下，每行作为数组里的一个字符串。
-忽略零散的单个字符、花纹、水印。图里没有成行文字就返回空数组 []。"""
-TRANSCRIBE_SCHEMA = {"type": "array", "items": {"type": "string"}}
-
-
-def transcribe_lines(client, image_bytes: bytes, mime: str = "image/png") -> list:
-    """数一张图里有几行文字（并给出内容）。仅用于裁切后校验"整行文字有没有被漏切"——
-    不依赖 detect_bbox 那串可能被模型压扁的坐标，改用"裁剪图里数得出几行"这个内容信号。"""
-    try:
-        response = client.models.generate_content(
-            model=BBOX_MODEL,
-            contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime), TRANSCRIBE_PROMPT],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json", response_json_schema=TRANSCRIBE_SCHEMA),
-        )
-        lines = json.loads(response.text)
-    except Exception:
-        return []
-    lines = [s.strip() for s in lines if isinstance(s, str) and s.strip()]
-    try:
-        with Image.open(io.BytesIO(image_bytes)) as _im:
-            _w, _h = _im.size
-        cost_ledger.log("transcribe_lines", pricing.estimate_flash_call_cost_usd([(_w, _h)], TRANSCRIBE_PROMPT))
-    except Exception:
-        pass
-    return lines
-
-
 BG_HEX = {"品红": "#FF00FF", "绿": "#00FF00", "青": "#00FFFF", "灰": "#C8C8C8", "白": "#FFFFFF"}
 
 
@@ -358,57 +336,6 @@ def _png_bytes(img: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-# 内容校验兜底参数：detect_bbox 的坐标偶尔会被模型"压扁"（把靠下的文字行位置
-# 算得偏上），导致整体框漏掉底部一两整行——这种错是坐标本身错，靠 pad_box 的
-# 加边距救不回（模型以为那些行在框内）。改用"裁剪图里数得出几行文字"这个内容
-# 信号来发现漏切：裁剪图行数 < 整张设计的文字行数，就判定漏裁并向下为主扩框重裁。
-# 只向纵向扩，不动左右：漏裁只发生在纵向（模型压扁下部行位置），横向范围本来是对的；
-# 一旦往两边扩，容易越过衣料边缘吃到影棚白背景，令 CV 背景参考色从"布料色"翻成
-# "影棚白"，导致整件深色衣服被当前景全留下（实测扩框吃到白背景后整件衣服没抠掉）。
-CROP_VERIFY_MAX_TRIES = 2
-CROP_EXPAND_DOWN = 0.7   # 每次向下扩：裁剪框高的比例（漏裁多在底部，模型常把下部行位置压扁得厉害）
-CROP_EXPAND_UP = 0.15    # 每次向上扩：兜住少数顶部漏裁
-CROP_EXPAND_SIDE = 0.0   # 左右不扩
-# 通过行数校验后仍强制留的纵向安全边距（占原图高比例）：行数达标只能保证"整行在框内"，
-# 保不住"最后一行底边贴着裁剪边被切掉一点"——转写仍会把半切的行算作一行而放行。故上下
-# 再各留一道余量。只纵向留（横向留会吃到袖子/影棚白），量小以免上边越过衣领。
-CROP_TOP_SAFETY = 0.025
-CROP_BOTTOM_SAFETY = 0.06
-
-
-def _verify_and_expand_crop(client, orig: Image.Image, crop_box_px, elements):
-    """按文字行数校验裁剪框是否漏切整行；漏了就向下为主扩框重裁，仍不齐则回退整图。
-    返回最终裁剪像素框。无文字设计（文字元素为 0）直接跳过校验。"""
-    expected = sum(1 for e in (elements or []) if e.get("type") == "text")
-    if expected == 0:
-        return crop_box_px
-    W, H = orig.size
-
-    def _with_safety(b):
-        x0, y0, x1, y1 = b
-        return (x0, max(0, y0 - H * CROP_TOP_SAFETY), x1, min(H, y1 + H * CROP_BOTTOM_SAFETY))
-
-    box = list(crop_box_px)
-    for i in range(CROP_VERIFY_MAX_TRIES + 1):
-        got = len(transcribe_lines(client, _png_bytes(
-            orig.crop(tuple(int(round(v)) for v in box)))))
-        if got >= expected:
-            if i:
-                print(f"    漏裁已修正：扩框第{i}次后裁剪图 {got}/{expected} 行齐全")
-            return _with_safety(box)
-        if i == CROP_VERIFY_MAX_TRIES:
-            print(f"    ⚠ 扩框{i}次后裁剪图仍只认出 {got}/{expected} 行，改用整图兜底")
-            return (0, 0, W, H)
-        x0, y0, x1, y1 = box
-        bw, bh = x1 - x0, y1 - y0
-        print(f"    文字完整性校验：裁剪图 {got} 行 < 设计 {expected} 行，判定漏裁 -> 第{i + 1}次扩框")
-        box = [max(0, x0 - bw * CROP_EXPAND_SIDE),
-               max(0, y0 - bh * CROP_EXPAND_UP),
-               min(W, x1 + bw * CROP_EXPAND_SIDE),
-               min(H, y1 + bh * CROP_EXPAND_DOWN)]
-    return tuple(box)
-
-
 def _union_box(box_2d, elements):
     """整体框与所有元素子框取并集，作为裁剪基准框。修"整体框偏紧但子元素框到了"
     ——detect_bbox 的 box_2d 偶尔框漏某个贴边元素（tech debt #5），而该元素自己的
@@ -425,15 +352,13 @@ def _union_box(box_2d, elements):
     return [ymin, xmin, ymax, xmax]
 
 
-def crop_to_print_region(client, image_path: Path, verify_text: bool = True) -> dict:
+def crop_to_print_region(client, image_path: Path) -> dict:
     """定位印花边界框（含8%安全边距）并裁剪，去掉衣领/袖口/下摆像素。
 
     定位异常或检测框未通过几何校验时回退为原图——宁可让生成模型面对整件
     衣服（prompt 本身就是按提取任务写的，全图可用只是效果打折），也不能把
     一条没框到设计的空白布条喂进去让它凭空编。
-    裁剪基准框 = box_2d ∪ 元素框并集（补整体框漏元素的情况）；再 pad_box 加边距；
-    verify_text=True 时最后按文字行数做内容校验兜底（见 _verify_and_expand_crop），
-    防止模型坐标压扁漏切整行文字。
+    裁剪基准框 = box_2d ∪ 元素框并集（补整体框漏元素的情况）；再 pad_box 加边距。
     返回 {"bytes": PNG bytes, "box_2d": 原始检测框或None, "crop_box_px": 实际裁剪像素框或None, "error": 错误信息或None}。
     """
     orig = Image.open(image_path).convert("RGB")
@@ -458,12 +383,6 @@ def crop_to_print_region(client, image_path: Path, verify_text: bool = True) -> 
         print(f"    边界框定位失败（重试后仍失败：{last_err}），改用原图")
         return {"bytes": _png_bytes(orig), "box_2d": box_2d, "elements": elements,
                 "crop_box_px": None, "error": str(last_err) if last_err else None}
-
-    if verify_text:
-        try:
-            crop_box_px = _verify_and_expand_crop(client, orig, crop_box_px, elements)
-        except Exception as e:
-            print(f"    文字完整性校验跳过（{e}）")
 
     img = orig.crop(tuple(int(round(v)) for v in crop_box_px))
     return {
@@ -500,8 +419,14 @@ def extract_one(api_key, model_id, image_bytes: bytes, mime: str, prompt: str,
     req = urllib.request.Request(
         url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST"
     )
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        data = json.loads(resp.read())
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        # 不吞错误体：Gemini 的 4xx/5xx 真实原因（key 失效/额度/模型下线/安全拦截）都在
+        # 响应体里，裸抛 HTTPError 只剩"HTTP Error 400"没法排查（见今天的 400/401 排查）。
+        detail = e.read().decode("utf-8", "replace")[:500]
+        raise RuntimeError(f"生成接口报错 HTTP {e.code}：{detail}") from None
     # 只要拿到200响应，模型端就已经真实生成过、Google那边已经计费——不管后面有没有
     # 图片part（被安全策略拦截时不含图片但计算已经发生），所以成本记账放在这里，
     # 不能放进下面"找到图片才记"的分支，否则拦截/异常场景的真实花费会被漏记。
